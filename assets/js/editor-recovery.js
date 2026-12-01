@@ -9,7 +9,7 @@
   const actions = document.getElementById('editorRecoveryActions');
   const login = document.getElementById('editorLogin');
   const csrf = form.querySelector('[name=csrf]');
-  const fields = ['type','title','summary','body','category_id','author_id','image_alt','image_caption','slug','in_context','published_at','backdated_at','document_label','remove_document'];
+  const fields = ['type','title','summary','body','category_id','author_id','image_alt','image_caption','focus_x','focus_y','slug','in_context','published_at','backdated_at','document_label','remove_document'];
   let dirty = false, pending = null, restoring = false, sending = false, bypass = false, timer, lastServer = "", submitting = false, saveWait = Promise.resolve(), finishSave;
   if (key.startsWith('new-')) history.replaceState(null, '', `/admin/editar.php?recovery=${key.slice(4)}`);
   function message(text, error = false) { status.textContent = text; panel.classList.toggle('is-error', error); }

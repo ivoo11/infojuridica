@@ -1,0 +1,13 @@
+.image-focus-editor{margin:24px 0;padding-top:20px;border-top:1px solid #e3e0da}
+.image-focus-editor[hidden]{display:none}
+.image-focus-title{font-weight:600;margin:0 0 8px}
+.image-focus-stage{aspect-ratio:16/9;overflow:hidden;background:#eee;cursor:grab;touch-action:none;margin:16px 0}
+.image-focus-stage:active{cursor:grabbing}
+.image-focus-stage img,.image-focus-card img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.image-focus-controls{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.image-focus-controls input[type=range]{width:100%;min-height:44px;margin:0;padding:0;border:0;accent-color:#711b2d}
+.image-focus-bottom{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.image-focus-bottom button{white-space:nowrap}
+.image-focus-card summary{cursor:pointer;color:#711b2d;margin-bottom:12px}
+.image-focus-card>div{aspect-ratio:3/2;max-width:300px;overflow:hidden}
+@media(max-width:600px){.image-focus-controls{gap:16px}.image-focus-bottom{align-items:flex-start;flex-direction:column;gap:10px}}

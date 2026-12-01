@@ -34,7 +34,7 @@ require __DIR__ . '/includes/header.php';
         </header>
         <?php if (!$isOpinion): ?>
         <figure class="article-image">
-            <img src="<?= htmlspecialchars($noticia['imagen'] ?? 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1600&q=85', ENT_QUOTES, 'UTF-8') ?>" alt="<?= ij_e($noticia['image_alt'] ?? 'Imagen ilustrativa de la noticia') ?>" width="1600" height="900">
+            <img style="object-position:<?= ij_image_position($noticia) ?>" src="<?= htmlspecialchars($noticia['imagen'] ?? 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1600&q=85', ENT_QUOTES, 'UTF-8') ?>" alt="<?= ij_e($noticia['image_alt'] ?? 'Imagen ilustrativa de la noticia') ?>" width="1600" height="900">
             <?php if (!ij_live() || !empty($noticia['image_caption'])): ?><figcaption><?= ij_e($noticia['image_caption'] ?? 'Imagen ilustrativa · Unsplash.') ?></figcaption><?php endif; ?>
         </figure>
         <?php endif; ?>
