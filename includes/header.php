@@ -32,4 +32,3 @@ $headerDate = $headerDays[(int) $headerNow->format('w')] . ' ' . $headerNow->for
     </div>
 </header>
 
-<?php require __DIR__.'/professional-values.php'; ?>

@@ -33,6 +33,7 @@
 <body>
 
 <?php require __DIR__ . '/includes/header.php'; ?>
+<?php require __DIR__ . '/includes/professional-values.php'; ?>
 
     <?php require __DIR__ . '/includes/breaking-home.php'; ?>
 
