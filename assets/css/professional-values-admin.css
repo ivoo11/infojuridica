@@ -1,1 +1,17 @@
-.value-editor-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px}.value-editor-main label{min-width:0}.value-editor-row details{margin:16px 0}.value-editor-row summary{cursor:pointer;color:#711b2d;margin-bottom:16px}.value-editor-row .toolbar{justify-content:flex-start;gap:10px}.values-history{max-width:850px;margin-top:28px}.values-history p{margin-top:18px}.values-history ul{padding-left:20px}@media(max-width:600px){.value-editor-main{grid-template-columns:1fr;gap:0}}
+[data-values-editor]{max-width:none;padding:20px}
+[data-values-rows]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:18px 0}
+.value-editor-row{min-width:0;margin:0;padding:14px 16px 4px}
+.value-editor-row legend{font-size:12px;color:#666}
+.value-editor-main{display:grid;grid-template-columns:minmax(0,2fr) minmax(115px,1fr);gap:12px}
+.value-editor-main label{min-width:0}
+.value-editor-row label{font-size:13px;margin-bottom:12px}
+.value-editor-row input:not([type=checkbox]),.value-editor-row textarea{margin-top:5px;padding:9px 10px}
+.value-editor-row details{margin:4px 0}
+.value-editor-row summary{cursor:pointer;color:#711b2d;font-size:13px;margin:0;padding:10px 0}
+.value-editor-row details .value-editor-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+.value-editor-row .toolbar{justify-content:flex-start;gap:8px;margin:8px 0 12px}
+.value-editor-row .toolbar button{font-size:12px;padding:8px 12px}
+.values-save-actions{position:sticky;bottom:0;z-index:2;background:#fff;border-top:1px solid #ded9d0;padding:14px 0;margin:18px 0 0;justify-content:flex-start;box-shadow:0 -10px 18px -18px #171717}
+.values-history{margin-top:28px}.values-history p{margin-top:18px}.values-history ul{padding-left:20px}
+@media(max-width:850px){[data-values-rows]{grid-template-columns:1fr}}
+@media(max-width:450px){[data-values-editor]{padding:14px}.value-editor-row{padding:12px 12px 2px}.value-editor-main{grid-template-columns:1fr;gap:0}.value-editor-row details .value-editor-main{grid-template-columns:1fr}.values-save-actions{gap:8px}.values-save-actions button,.values-save-actions .button{padding:10px 12px;font-size:13px}}
