@@ -15,3 +15,5 @@
 .values-history{margin-top:28px}.values-history p{margin-top:18px}.values-history ul{padding-left:20px}
 @media(max-width:850px){[data-values-rows]{grid-template-columns:1fr}}
 @media(max-width:450px){[data-values-editor]{padding:14px}.value-editor-row{padding:12px 12px 2px}.value-editor-main{grid-template-columns:1fr;gap:0}.value-editor-row details .value-editor-main{grid-template-columns:1fr}.values-save-actions{gap:8px}.values-save-actions button,.values-save-actions .button{padding:10px 12px;font-size:13px}}
+
+@media(min-width:1250px){.admin-main:has([data-values-editor]){max-width:1440px}[data-values-rows]{grid-template-columns:repeat(3,minmax(0,1fr))}.value-editor-main{grid-template-columns:minmax(0,1.6fr) minmax(110px,1fr)}}
