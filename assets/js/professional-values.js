@@ -12,7 +12,7 @@
         if (paused() || !width) return;
         const elapsed = previous ? Math.min(time - previous, 60) : 0;
         previous = time;
-        position = (position + elapsed * (hover ? 0.05 : 0.025)) % width;
+        position = (position + elapsed * (hover ? 0.0875 : 0.025)) % width;
         viewport.scrollLeft = position;
         frame = requestAnimationFrame(tick);
     }
