@@ -6,13 +6,13 @@
     const group = root.querySelector('[data-values-group]');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0, frame = 0, previous = 0, hover = false, focus = false, manual = false, dragging = false, visible = true, start = null, position = 0;
-    const paused = () => reduced.matches || document.hidden || !visible || hover || focus || manual || dragging;
+    const paused = () => reduced.matches || document.hidden || !visible || focus || manual || dragging;
     function tick(time) {
         frame = 0;
         if (paused() || !width) return;
         const elapsed = previous ? Math.min(time - previous, 60) : 0;
         previous = time;
-        position = (position + elapsed * 0.025) % width;
+        position = (position + elapsed * (hover ? 0.05 : 0.025)) % width;
         viewport.scrollLeft = position;
         frame = requestAnimationFrame(tick);
     }
