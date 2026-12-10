@@ -1,5 +1,5 @@
 .professional-values{border-bottom:1px solid var(--gray-light,#e3e0da);background:#fff;color:var(--ink,#171717)}
-.professional-values-viewport{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.professional-values-viewport{cursor:default;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 .professional-values-viewport::-webkit-scrollbar{display:none}
 .professional-values-viewport:focus-visible{outline:2px solid var(--burgundy,#711b2d);outline-offset:-2px}
 .professional-values-track{display:flex;width:max-content}
