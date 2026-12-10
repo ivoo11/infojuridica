@@ -13,5 +13,5 @@ $latestNews=array_values(array_filter($homeNews,fn($post)=>!in_array((int)$post[
 <?php endif; ?>
 <?php require __DIR__.'/countdown.php'; ?>
 <?php if ($latestNews): ?>
-<section class="section" id="ultimas-noticias"><div class="container"><div class="section-header"><div><div class="section-kicker">Actualidad</div><h2 class="section-title">Últimas noticias</h2></div></div><div class="news-grid"><?php foreach (array_slice($latestNews,0,6) as $item): require __DIR__.'/post-card.php'; endforeach; ?></div><div class="home-section-more"><a href="/noticias/">Todas las noticias</a></div></div></section>
+<section class="section" id="ultimas-noticias"><div class="container"><div class="section-header"><div><div class="section-kicker">Actualidad</div><h2 class="section-title">Últimas noticias</h2></div></div><div class="news-grid"><?php foreach (array_slice($latestNews,0,7) as $item): require __DIR__.'/post-card.php'; endforeach; ?></div><div class="home-section-more"><a href="/noticias/">Todas las noticias</a></div></div></section>
 <?php elseif(!$homeNews): ?><section class="container section"><h1 class="section-title">INFO JURÍDICA</h1><p>Próximamente, información para la comunidad jurídica argentina.</p></section><?php endif; ?>

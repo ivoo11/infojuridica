@@ -84,3 +84,12 @@
 @media(max-width:1050px){.lead-layout .side-news{display:block}.side-card-link.has-thumbnail{grid-template-columns:minmax(0,1fr) 128px}}
 @media(max-width:720px){.side-card-link.has-thumbnail{grid-template-columns:minmax(0,1fr) 112px;column-gap:16px}.side-card-link.has-thumbnail h2{font-size:20px}.side-card{padding-bottom:22px;margin-bottom:22px}}
 @media(max-width:380px){.side-card-link.has-thumbnail{grid-template-columns:minmax(0,1fr) 88px}.side-card-link.has-thumbnail h2{font-size:19px}}
+
+/* Últimas noticias: apertura de tres y una segunda fila de cuatro. */
+@media(min-width:1051px){
+    #ultimas-noticias .news-grid{grid-template-columns:repeat(12,minmax(0,1fr))}
+    #ultimas-noticias .news-card{grid-column:span 3;min-width:0}
+    #ultimas-noticias .news-card:nth-child(-n+3){grid-column:span 4}
+    #ultimas-noticias .news-card:nth-child(n+4) h3{font-size:21px;line-height:1.16}
+    #ultimas-noticias .news-card:nth-child(n+4) .summary{font-size:14px;line-height:1.6}
+}
