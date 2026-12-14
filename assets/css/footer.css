@@ -1,4 +1,15 @@
 .footer-brand .footer-logo{display:block;width:120px;max-width:100%;height:auto;filter:brightness(0) invert(1)}
-.footer-column .footer-instagram{display:flex;align-items:center;gap:9px;margin-top:18px;width:fit-content;min-height:44px}
+.footer-instagram{display:flex;align-items:center;gap:9px;margin-top:18px;width:fit-content;min-height:44px;font-size:13px}
 .footer-instagram svg{flex-shrink:0}
 @media(max-width:720px){.footer-brand .footer-logo{width:105px}}
+
+@media(max-width:720px){
+ footer{padding:32px 0 22px}
+ footer .footer-grid{gap:22px 24px;padding-bottom:22px}
+ footer .footer-description{margin:12px 0 0;max-width:300px;line-height:1.5}
+ .footer-community{display:contents}
+ footer .footer-column strong{margin-bottom:12px}
+ footer .footer-column a{margin:8px 0}
+ footer .footer-instagram{grid-column:1/-1;margin:0;justify-self:start}
+ footer .footer-bottom{padding-top:18px}
+}
