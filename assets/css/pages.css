@@ -8,7 +8,8 @@
 .pagination-number{min-width:40px;padding:8px;border:1px solid var(--gray-light)}
 .listing-pagination [aria-current]{background:var(--burgundy);border-color:var(--burgundy);color:white;font-weight:600}
 .listing-pagination a{color:var(--ink,#171717)}
-.listing-pagination a:hover{color:var(--burgundy);background:#f5f3ee}
+@media (hover:hover) and (pointer:fine){.listing-pagination a:hover{color:var(--burgundy);background:#f5f3ee}}
+
 .listing-pagination a:focus-visible{outline:2px solid var(--burgundy);outline-offset:3px}
 .pagination-ellipsis{width:18px;color:var(--gray)}
 .pagination-previous{justify-self:start;padding:8px 4px}
@@ -34,7 +35,8 @@
 .event-description blockquote { border-left: 3px solid var(--accent, #751a2c); padding-left: 24px; }
 .event-list-item { border-bottom: 1px solid #ddd; padding: 24px 0; }
 .agenda-item h3 a { color: inherit; text-decoration: none; }
-.agenda-item h3 a:hover { text-decoration: underline; }
+@media (hover:hover) and (pointer:fine){.agenda-item h3 a:hover { text-decoration: underline; }}
+
 
 /* Un título editorial claro, sin etiquetas repetidas. */
 .listing-heading-category { padding: 28px 0 30px; }
@@ -51,9 +53,11 @@
 .event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 24px; margin-top: 32px; border-top: 1px solid var(--gray-light); }
 .event-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.4; border: 1px solid var(--burgundy); transition: background-color .15s, color .15s; }
 .event-register { background: var(--burgundy); color: white; }
-.event-register:hover { background: var(--ink); border-color: var(--ink); }
+@media (hover:hover) and (pointer:fine){.event-register:hover { background: var(--ink); border-color: var(--ink); }}
+
 .event-back { color: var(--burgundy); background: var(--white); }
-.event-back:hover { background: var(--gray-soft); }
+@media (hover:hover) and (pointer:fine){.event-back:hover { background: var(--gray-soft); }}
+
 .event-actions a:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 4px; }
 @media (max-width: 600px) { .event-actions { align-items: stretch; flex-direction: column; gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .event-actions a { transition: none; } }

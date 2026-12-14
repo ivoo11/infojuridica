@@ -5,7 +5,7 @@
         <div class="footer-grid">
             <div class="footer-brand-block">
                 <a class="footer-brand" href="/" aria-label="INFO JURÍDICA — Inicio"><img class="footer-logo" src="/assets/img/logo-infojuridica.png" width="830" height="260" alt="INFO JURÍDICA"></a>
-                <p class="footer-description">Información y contexto para la comunidad jurídica argentina.</p>
+                <p class="footer-description">Todo lo que pasa en la abogacía argentina</p>
             </div>
             <nav class="footer-column" aria-label="Secciones del portal">
                 <strong>Secciones</strong>

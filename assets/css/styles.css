@@ -78,10 +78,10 @@
             display: flex;
             gap: 22px;
         }
-
-        .topbar-links a:hover {
+@media (hover:hover) and (pointer:fine){.topbar-links a:hover {
             color: var(--burgundy);
-        }
+        }}
+
 
         .masthead {
             padding: 46px 0 42px;
@@ -161,10 +161,10 @@
 
     transition: .2s ease;
 }
-
-.nav-inner a:hover::after {
+@media (hover:hover) and (pointer:fine){.nav-inner a:hover::after {
     right: 0;
-}
+}}
+
 
 .search-toggle {
     width: 40px;
@@ -243,10 +243,10 @@
         left .25s ease,
         top .25s ease;
 }
-
-.search-toggle:hover {
+@media (hover:hover) and (pointer:fine){.search-toggle:hover {
     color: var(--burgundy);
-}
+}}
+
 
 /* ========================================
    BUSCADOR ABIERTO → X
@@ -378,11 +378,11 @@
         color .2s ease,
         border-color .2s ease;
 }
-
-.search-submit:hover {
+@media (hover:hover) and (pointer:fine){.search-submit:hover {
     color: var(--burgundy);
     border-color: var(--burgundy);
-}
+}}
+
 
         /* ========================================
            AHORA
@@ -417,10 +417,10 @@
             font-family: var(--serif);
             font-size: 16px;
         }
-
-        .breaking-news:hover {
+@media (hover:hover) and (pointer:fine){.breaking-news:hover {
             color: var(--burgundy);
-        }
+        }}
+
 
         /* ========================================
            GENERALES
@@ -466,10 +466,10 @@
             letter-spacing: .08em;
             text-transform: uppercase;
         }
-
-        .section-link:hover {
+@media (hover:hover) and (pointer:fine){.section-link:hover {
             color: var(--burgundy);
-        }
+        }}
+
 
         .category {
             display: inline-block;
@@ -525,10 +525,10 @@
             object-fit: cover;
             transition: transform .5s ease;
         }
-
-        .lead-story:hover .lead-image img {
+@media (hover:hover) and (pointer:fine){.lead-story:hover .lead-image img {
             transform: scale(1.015);
-        }
+        }}
+
 
         .lead-story h1 {
             max-width: 980px;
@@ -569,10 +569,10 @@
             line-height: 1.08;
             letter-spacing: -.025em;
         }
-
-        .side-card:hover h2 {
+@media (hover:hover) and (pointer:fine){.side-card:hover h2 {
             color: var(--burgundy);
-        }
+        }}
+
 
         /* ========================================
            ÚLTIMAS NOTICIAS
@@ -600,10 +600,10 @@
             object-fit: cover;
             transition: transform .35s ease;
         }
-
-        .news-card:hover img {
+@media (hover:hover) and (pointer:fine){.news-card:hover img {
             transform: scale(1.025);
-        }
+        }}
+
 
         .news-card h3 {
             margin-bottom: 10px;
@@ -613,10 +613,10 @@
             line-height: 1.09;
             letter-spacing: -.025em;
         }
-
-        .news-card:hover h3 {
+@media (hover:hover) and (pointer:fine){.news-card:hover h3 {
             color: var(--burgundy);
-        }
+        }}
+
 
         .news-card .summary {
             margin-bottom: 13px;
@@ -806,10 +806,10 @@
             font-size: 13px;
             font-weight: 600;
         }
-
-        .election-links a:hover {
+@media (hover:hover) and (pointer:fine){.election-links a:hover {
             color: var(--burgundy);
-        }
+        }}
+
 
         /* ========================================
            EN CONTEXTO
@@ -837,11 +837,11 @@
             min-height: 500px;
             background: #e9e4db;
         }
-
-        .context-card:hover {
+@media (hover:hover) and (pointer:fine){.context-card:hover {
             border-color: var(--ink);
             transform: translateY(-3px);
-        }
+        }}
+
 
         .context-number {
             position: absolute;
@@ -966,10 +966,10 @@
             font-weight: 500;
             line-height: 1.1;
         }
-
-        .profession-list article:hover h3 {
+@media (hover:hover) and (pointer:fine){.profession-list article:hover h3 {
             color: var(--burgundy);
-        }
+        }}
+
 
         .small-image {
             aspect-ratio: 1.25 / 1;
@@ -1045,10 +1045,10 @@
         .tool:last-child {
             border-right: 0;
         }
-
-        .tool:hover {
+@media (hover:hover) and (pointer:fine){.tool:hover {
             background: var(--white);
-        }
+        }}
+
 
         .tool-icon {
             margin-bottom: 80px;
@@ -1176,10 +1176,10 @@
             margin: 10px 0;
             font-size: 13px;
         }
-
-        .footer-column a:hover {
+@media (hover:hover) and (pointer:fine){.footer-column a:hover {
             color: #ccc;
-        }
+        }}
+
 
         .footer-bottom {
             display: flex;

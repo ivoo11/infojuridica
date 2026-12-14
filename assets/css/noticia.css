@@ -11,7 +11,8 @@
 .article-share-intro p { font-family: var(--sans); font-size: 14px; line-height: 1.6; color: var(--gray); margin: 0; }
 .article-share-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .article-share-actions a, .article-share-actions button { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--gray-light); background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 12px; font-weight: 600; line-height: 1.4; cursor: pointer; transition: border-color .15s ease, color .15s ease, background-color .15s ease; }
-.article-share-actions a:hover, .article-share-actions button:hover { border-color: var(--burgundy); background: var(--gray-soft); color: var(--burgundy); }
+@media (hover:hover) and (pointer:fine){.article-share-actions a:hover, .article-share-actions button:hover { border-color: var(--burgundy); background: var(--gray-soft); color: var(--burgundy); }}
+
 .share-icon { width: 21px; height: 21px; flex: 0 0 21px; }
 .article-page :focus-visible { outline: 2px solid var(--burgundy); outline-offset: 4px; }
 #shareStatus { margin: 14px 0 0; font-family: var(--sans); font-size: 12px; line-height: 1.6; color: var(--burgundy); }
