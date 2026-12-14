@@ -6,6 +6,7 @@ if (!isset($noticia)) {
     if (!$noticia) { $errorKind='publication';require __DIR__.'/404.php';return; }
 }
 $isOpinion = $isOpinion ?? false;
+$isInterview=!empty($noticia['is_interview']);
 $isUnlisted = ($noticia['status'] ?? '') === 'unlisted';
 if ($isUnlisted) { header('X-Robots-Tag: noindex, nofollow, noarchive');header('Cache-Control: private, no-store'); }
 
@@ -30,7 +31,7 @@ require __DIR__ . '/includes/header.php';
             <h1><?= htmlspecialchars($noticia['titulo'], ENT_QUOTES, 'UTF-8') ?></h1>
             <p class="article-summary"><?= htmlspecialchars($noticia['bajada'], ENT_QUOTES, 'UTF-8') ?></p>
 
-            <?php if ($isOpinion): ?><p class="meta opinion-date"><time datetime="<?= ij_e($noticia['fecha']) ?>"><?= ij_date($noticia['fecha']) ?></time></p><?php else: ?><p class="meta">Por <?= ij_e($noticia['author_name'] ?? ($isOpinion ? 'Autor de demostración' : 'Redacción INFO JURÍDICA')) ?> · <time datetime="<?= ij_e($noticia['fecha']) ?>"><?= ij_date($noticia['fecha']) ?></time></p><?php endif; ?>
+            <?php if ($isOpinion): ?><p class="meta opinion-date"><time datetime="<?= ij_e($noticia['fecha']) ?>"><?= ij_date($noticia['fecha']) ?></time></p><?php else: ?><p class="meta">Por <?= ij_e($isInterview ? 'INFO JURÍDICA' : ($noticia['author_name'] ?? ($isOpinion ? 'Autor de demostración' : 'Redacción INFO JURÍDICA'))) ?> · <time datetime="<?= ij_e($noticia['fecha']) ?>"><?= ij_date($noticia['fecha']) ?></time></p><?php endif; ?>
         </header>
         <?php if (!$isOpinion): ?>
         <figure class="article-image">
@@ -40,7 +41,7 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
         <div class="article-body">
             <?php if (ij_live()): ?>
-                <?= ij_body($noticia['body']) ?>
+                <?= ij_body($noticia['body'],$isInterview) ?>
             <?php else: ?>
             <p><strong>Esta es una muestra de la plantilla de noticia.</strong> El título y la bajada provienen de la portada; este cuerpo sirve exclusivamente para revisar la lectura, la tipografía y los espacios antes de incorporar contenido editorial.</p>
             <p>La página reúne los elementos de una nota: categoría, título, bajada, autor, fecha, imagen y opciones para compartir. Su composición se adapta al ancho de pantalla y mantiene la identidad visual de INFO JURÍDICA.</p>

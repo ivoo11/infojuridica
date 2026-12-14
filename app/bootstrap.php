@@ -53,12 +53,13 @@ function ij_inline(string $text,int $depth=0): string {
     }
     return $html.ij_e(substr($text,$cursor));
 }
-function ij_body(string $body): string {
+function ij_body(string $body,bool $interview=false): string {
     // Texto plano: párrafos, ## subtítulos y > citas; nunca ejecuta HTML editorial.
     $html = '';
     foreach (preg_split('/\R\s*\R/u', trim($body)) as $block) {
         if ($block === '') continue;
-        if (str_starts_with($block, '## ')) $html .= '<h2>' . ij_inline(substr($block,3)) . '</h2>';
+        if ($interview && str_starts_with($block, '? ')) $html .= '<h2 class="interview-question">' . ij_inline(substr($block,2)) . '</h2>';
+        elseif (str_starts_with($block, '## ')) $html .= '<h2>' . ij_inline(substr($block,3)) . '</h2>';
         elseif (str_starts_with($block, '> ')) $html .= '<blockquote>' . nl2br(ij_inline(preg_replace('/^> ?/m','',$block))) . '</blockquote>';
         else $html .= '<p>' . nl2br(ij_inline($block)) . '</p>';
     }

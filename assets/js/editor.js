@@ -12,6 +12,16 @@
   const opinionHelp = document.getElementById('opinionImageHelp');
   function updatePublicationType() {
     const opinion = type?.value === 'opinion';
+    const interview = type?.value === 'interview';
+    const personLabel = document.getElementById('publicationPersonLabel');
+    if (personLabel) personLabel.textContent = interview ? 'Persona entrevistada' : 'Autor';
+    const defaultPerson = form.querySelector('[name="author_id"] option[value=""]');
+    if (defaultPerson) defaultPerson.textContent = interview ? 'Seleccioná al entrevistado' : 'Redacción INFO JURÍDICA';
+    const interviewHelp = document.getElementById('interviewHelp');
+    if (interviewHelp) interviewHelp.hidden = !interview;
+    const questionButton = form.querySelector('[data-format="question"]');
+    if (questionButton) questionButton.hidden = !interview;
+    render();
     if (imageFields) {
       imageFields.hidden = opinion;
       imageFields.querySelectorAll('input').forEach(field => { field.disabled = opinion; });
@@ -116,9 +126,10 @@
   function render() {
     preview.replaceChildren();
     input.value.trim().split(/\r?\n\s*\r?\n/).filter(Boolean).forEach(block => {
-      const quote = block.startsWith('> '), heading = block.startsWith('## ');
-      const element = document.createElement(quote ? 'blockquote' : heading ? 'h2' : 'p');
-      inlineNodes(element, quote ? block.replace(/^> ?/gm, '') : heading ? block.slice(3) : block);
+      const quote = block.startsWith('> '), heading = block.startsWith('## '), question = type?.value === 'interview' && block.startsWith('? ');
+      const element = document.createElement(quote ? 'blockquote' : heading || question ? 'h2' : 'p');
+      if (question) element.className = 'interview-question';
+      inlineNodes(element, question ? block.slice(2) : quote ? block.replace(/^> ?/gm, '') : heading ? block.slice(3) : block);
       preview.append(element);
     });
   }
@@ -129,10 +140,11 @@
     start = boundary < 0 ? 0 : boundary + 2;
     const next = value.indexOf('\n\n', end);
     end = next < 0 ? value.length : next;
-    let block = value.slice(start, end).replace(/^(?:> ?|## )/gm, '');
+    let block = value.slice(start, end).replace(/^(?:> ?|## |\? )/gm, '');
     if (!block.trim()) block = button.dataset.format === 'quote' ? 'Escribí la cita aquí' : 'Escribí el texto aquí';
     if (button.dataset.format === 'quote') block = block.split('\n\n').map(part => '> ' + part).join('\n\n');
     if (button.dataset.format === 'heading') block = '## ' + block;
+    if (button.dataset.format === 'question') block = block.split(/\n\s*\n/).map(part => '? ' + part).join('\n\n');
     input.setRangeText(block, start, end, 'select');
     input.dispatchEvent(new Event('input', { bubbles: true }));
     document.getElementById('bodyPreview').open = true;

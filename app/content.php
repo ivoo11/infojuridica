@@ -3,15 +3,17 @@ require_once __DIR__ . '/bootstrap.php';
 require_once __DIR__ . '/slugs.php';
 ij_slugs_ready();
 require_once __DIR__.'/image-focus.php';ij_image_focus_ready();
+require_once __DIR__.'/interviews.php';ij_interviews_ready();
 function ij_post_map(array $row): array {
     $row['titulo'] = $row['title']; $row['bajada'] = $row['summary'];
-    $row['categoria'] = $row['type'] === 'opinion' ? 'OPINIÓN' : mb_strtoupper($row['category_name']);
+    $row['is_interview']=!empty($row['interview_post_id']);
+    $row['categoria'] = $row['type'] === 'opinion' ? 'OPINIÓN' : ($row['is_interview'] ? 'ENTREVISTA' : mb_strtoupper($row['category_name']));
     $row['imagen'] = $row['image'] ?: '/assets/img/favicon.png';
     $row['fecha'] = $row['published_at'] ?: $row['created_at'];
     $row['url'] = ij_public_url($row['type'],$row['slug']);
     return $row;
 }
-function ij_select(): string { return 'SELECT p.*, f.focus_x, f.focus_y, u.slug, c.name category_name, c.slug category_slug, a.name author_name, a.role author_role, a.photo author_photo FROM posts p LEFT JOIN post_image_focus f ON f.post_id=p.id LEFT JOIN post_urls u ON u.post_id=p.id JOIN categories c ON c.id=p.category_id LEFT JOIN authors a ON a.id=p.author_id'; }
+function ij_select(): string { return 'SELECT p.*, iv.post_id interview_post_id, f.focus_x, f.focus_y, u.slug, c.name category_name, c.slug category_slug, a.name author_name, a.role author_role, a.photo author_photo FROM posts p LEFT JOIN post_interviews iv ON iv.post_id=p.id LEFT JOIN post_image_focus f ON f.post_id=p.id LEFT JOIN post_urls u ON u.post_id=p.id JOIN categories c ON c.id=p.category_id LEFT JOIN authors a ON a.id=p.author_id'; }
 function ij_posts(?string $type = null): array {
     if (!ij_live()) {
         $news = require __DIR__ . '/demo-content.php'; $opinion = require __DIR__ . '/demo-opinions.php';

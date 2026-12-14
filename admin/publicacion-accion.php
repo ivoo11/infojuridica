@@ -1,6 +1,6 @@
 <?php
 require __DIR__.'/../app/admin.php';$user=ij_require_user();require __DIR__.'/../app/home-slots.php';require_once __DIR__.'/../app/slugs.php';
-ij_home_slots();ij_slugs_ready();
+ij_home_slots();ij_slugs_ready();require_once __DIR__.'/../app/interviews.php';ij_interviews_ready();
 $id=filter_var($_GET['id'] ?? 0,FILTER_VALIDATE_INT);$action=is_string($_GET['accion'] ?? null)?$_GET['accion']:'';
 if(!$id || !in_array($action,['hide','draft','delete','publish'],true)){http_response_code(404);exit('Acción no encontrada.');}
 $db=ij_db();$s=$db->prepare('SELECT * FROM posts WHERE id=?');$s->execute([$id]);$post=$s->fetch();
@@ -16,7 +16,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   }elseif(in_array($action,['hide','publish'],true)){
    if(!trim($post['title']) || !trim($post['summary']) || !trim($post['body']))throw new InvalidArgumentException('Completá título, bajada y cuerpo en el editor antes de compartir o publicar.');
    if($post['type']==='news' && !$post['image'])throw new InvalidArgumentException('Agregá una imagen en el editor antes de compartir la noticia.');
-   if($post['type']==='opinion' && !$post['author_id'])throw new InvalidArgumentException('Elegí un autor en el editor antes de compartir la columna.');
+   if(($post['type']==='opinion' || ij_is_interview((int)$id)) && !$post['author_id'])throw new InvalidArgumentException('Elegí el autor o entrevistado en el editor antes de compartir.');
    $date=$post['published_at'] && $post['published_at']<=ij_now() ? $post['published_at'] : ij_now();
    $s=$db->prepare("UPDATE posts SET status=?,published_at=?,updated_at=UTC_TIMESTAMP() WHERE id=?");$s->execute([$action==='hide'?'unlisted':'published',$date,$id]);
    $s=$db->prepare('SELECT slug FROM post_urls WHERE post_id=?');$s->execute([$id]);

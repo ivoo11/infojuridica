@@ -25,6 +25,10 @@ function ij_seo_article(array $post): array {
     $image=$opinion?($post['author_photo'] ?? ''):($post['image'] ?? '');
     if($image && !str_ends_with(strtolower($image),'.svg'))$article['image']=[ij_seo_url($image)];
     $article['author']=!empty($post['author_name'])?['@type'=>'Person','name'=>$post['author_name']]:['@type'=>'Organization','@id'=>IJ_SEO_ORIGIN.'/#organization','name'=>'Redacción INFO JURÍDICA'];
+    if(!empty($post['is_interview'])){
+        $article['author']=['@type'=>'Organization','@id'=>IJ_SEO_ORIGIN.'/#organization','name'=>'INFO JURÍDICA'];
+        if(!empty($post['author_name']))$article['about']=['@type'=>'Person','name'=>$post['author_name']];
+    }
     $category=$opinion?'/opinion/':'/'.($post['category_slug'] ?? 'noticias').'/';
     $breadcrumb=['@type'=>'BreadcrumbList','itemListElement'=>[
         ['@type'=>'ListItem','position'=>1,'name'=>'Inicio','item'=>IJ_SEO_ORIGIN.'/'],
