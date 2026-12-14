@@ -1,9 +1,10 @@
 <?php require __DIR__.'/newsletter-signup.php'; ?>
+<link rel="stylesheet" href="/assets/css/footer.css?v=<?= filemtime(__DIR__.'/../assets/css/footer.css') ?>">
 <footer>
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand-block">
-                <a class="footer-brand" href="/" aria-label="INFO JURÍDICA — Inicio">INFO<br>JURÍDICA</a>
+                <a class="footer-brand" href="/" aria-label="INFO JURÍDICA — Inicio"><img class="footer-logo" src="/assets/img/logo-infojuridica.png" width="830" height="260" alt="INFO JURÍDICA"></a>
                 <p class="footer-description">Información y contexto para la comunidad jurídica argentina.</p>
             </div>
             <nav class="footer-column" aria-label="Secciones del portal">
@@ -18,6 +19,7 @@
                 <a href="<?= ij_e(ij_opinion_url()) ?>">Opinión</a>
                 <a href="/agenda/">Agenda</a>
                 <a href="/#en-contexto">En contexto</a>
+                <a class="footer-instagram" href="https://www.instagram.com/infojuridicaarg/" target="_blank" rel="noopener noreferrer" aria-label="INFO JURÍDICA en Instagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"></circle></svg><span>@infojuridicaarg</span></a>
             </nav>
         </div>
         <div class="footer-bottom"><span>© <?= date('Y') ?> INFO JURÍDICA</span></div>

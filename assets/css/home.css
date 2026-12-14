@@ -93,3 +93,17 @@
     #ultimas-noticias .news-card:nth-child(n+4) h3{font-size:21px;line-height:1.16}
     #ultimas-noticias .news-card:nth-child(n+4) .summary{font-size:14px;line-height:1.6}
 }
+
+/* Opinión se adapta a las firmas disponibles. */
+@media(min-width:1051px){#opinion .opinion-count-1{grid-template-columns:1fr}#opinion .opinion-count-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Lectura más ágil de las noticias siguientes en celular. */
+@media(max-width:720px){
+ #ultimas-noticias .news-card:nth-child(n+4){border-top:1px solid var(--gray-light);padding-top:22px}
+ #ultimas-noticias .news-card:nth-child(n+4)>a{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:0 16px;align-items:start}
+ #ultimas-noticias .news-card:nth-child(n+4) .news-card-image{grid-column:2;grid-row:1/4;aspect-ratio:1;margin:0}
+ #ultimas-noticias .news-card:nth-child(n+4) .category{grid-column:1;margin-bottom:10px}
+ #ultimas-noticias .news-card:nth-child(n+4) h3{grid-column:1;font-size:19px;line-height:1.2}
+ #ultimas-noticias .news-card:nth-child(n+4) .summary{display:none}
+ #ultimas-noticias .news-card:nth-child(n+4) .meta{grid-column:1}
+}
+@media(max-width:380px){#ultimas-noticias .news-card:nth-child(n+4)>a{grid-template-columns:minmax(0,1fr) 88px;gap:0 12px}#ultimas-noticias .news-card:nth-child(n+4) h3{font-size:18px}}

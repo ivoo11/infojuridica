@@ -56,6 +56,7 @@ require __DIR__ . '/includes/header.php';
         <?php require __DIR__ . '/includes/share-article.php'; ?>
         <div class="article-return"><a class="article-back" href="/">Volver a la portada</a></div>
     </article>
+    <?php require __DIR__.'/includes/related-posts.php'; ?>
 </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>
 <script src="/assets/js/app.js?v=<?= filemtime(__DIR__ . '/assets/js/app.js') ?>"></script>

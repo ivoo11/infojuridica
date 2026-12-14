@@ -4,7 +4,7 @@
         <div class="section-header">
             <div><div class="section-kicker">Voces de la abogacía</div><h2 class="section-title">Opinión</h2></div>
         </div>
-        <div class="rulings-grid">
+        <div class="rulings-grid opinion-count-<?= count($homeOpinions) ?>">
             <?php foreach ($homeOpinions as $column): ?>
             <article class="ruling">
                 <a class="opinion-card" href="<?= ij_e($column['url']) ?>">
