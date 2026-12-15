@@ -9,6 +9,9 @@
   const saved = new Map(JSON.parse(document.getElementById('interviewSavedPhotos').textContent).map(b => [b.key, b]));
   const cards = new Map(), previews = new Map();
   let blocks = [], lastJSON = '', nextKey = 1;
+  const clamp = n => Math.max(0,Math.min(100,Math.round(Number(n))));
+  const point = (b,i) => b.focus[i] ||= {x:50,y:50};
+  const position = (b,i) => `${point(b,i).x}% ${point(b,i).y}%`;
   const node = (tag, text, className) => { const el = document.createElement(tag); if (text) el.textContent = text; if (className) el.className = className; return el; };
   const activeUploads = () => [...root.querySelectorAll('input[type=file]')].filter(el => !el.disabled).reduce((sum, el) => sum + el.files.length, 0);
   function sync() {
@@ -33,7 +36,7 @@
     const count = b.layout === 'mosaic' ? 5 : 1;
     for (let i = 0; i < count; i++) {
       const cell = node('div', '', 'interview-photo-cell'), src = source(key, i);
-      if (src) { const img = node('img'); img.src = src; img.alt = b.alts[i] || 'Fotografía de la entrevista'; cell.append(img); }
+      if (src) { const img = node('img'); img.src = src; img.alt = b.alts[i] || 'Fotografía de la entrevista'; img.style.objectPosition=position(b,i); cell.append(img); }
       else cell.append(node('p', `Foto ${i + 1} pendiente de carga`, 'photo-preview-missing'));
       grid.append(cell);
     }
@@ -65,14 +68,24 @@
     for (let i = 0; i < count; i++) {
       const slot = node('div'), label = node('label', `${count === 1 ? 'Imagen' : i === 0 ? 'Foto grande' : `Foto pequeña ${i}`} · ${saved.has(b.key) ? 'Reemplazar (opcional)' : 'Subir'}`);
       const img = node('img', '', 'gallery-thumb'); img.alt = `Vista previa de la foto ${i + 1}`;
-      const src = source(b.key, i); if (src) img.src = src; else img.hidden = true;
+      const stage=node('div','','gallery-focus-stage');stage.dataset.focusSlot=String(i);stage.style.aspectRatio=b.layout==='single'?'16/9':'1.1';stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label',`Encuadre de la foto ${i+1}. Arrastrá o usá las flechas del teclado.`);img.draggable=false;stage.append(img);
+      const src = source(b.key, i); if (src) img.src = src; else stage.hidden = true;
+      img.style.objectPosition=position(b,i);
+      let drag=null;
+      function focusChanged(){img.style.objectPosition=position(b,i);changed();}
+      stage.addEventListener('pointerdown',event=>{if(event.button!==0||!img.naturalWidth)return;const rect=stage.getBoundingClientRect(),scale=Math.max(rect.width/img.naturalWidth,rect.height/img.naturalHeight);drag={id:event.pointerId,left:event.clientX,top:event.clientY,x:point(b,i).x,y:point(b,i).y,overflowX:img.naturalWidth*scale-rect.width,overflowY:img.naturalHeight*scale-rect.height};stage.setPointerCapture(event.pointerId);});
+      stage.addEventListener('pointermove',event=>{if(!drag||drag.id!==event.pointerId)return;if(drag.overflowX>1)point(b,i).x=clamp(drag.x-(event.clientX-drag.left)/drag.overflowX*100);if(drag.overflowY>1)point(b,i).y=clamp(drag.y-(event.clientY-drag.top)/drag.overflowY*100);focusChanged();});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(name=>stage.addEventListener(name,()=>{drag=null;}));
+      stage.addEventListener('keydown',event=>{const moves={ArrowLeft:['x',5],ArrowRight:['x',-5],ArrowUp:['y',5],ArrowDown:['y',-5]};if(event.key==='Home'){event.preventDefault();b.focus[i]={x:50,y:50};focusChanged();}else if(moves[event.key]){event.preventDefault();const[axis,delta]=moves[event.key];point(b,i)[axis]=clamp(point(b,i)[axis]+delta);focusChanged();}});
+      const hint=node('p','Arrastrá la foto para elegir el encuadre. Se guarda con la publicación.','help');
+      const center=button('Centrar foto',()=>{b.focus[i]={x:50,y:50};focusChanged();});
       const file = node('input'); file.type = 'file'; file.name = `interview_photo_${b.key}_${i}`; file.accept = 'image/jpeg,image/png,image/webp';
       file.addEventListener('change', () => {
         const key = `${b.key}:${i}`, previous = previews.get(key); if (previous) URL.revokeObjectURL(previous);
-        if (file.files[0]) previews.set(key, URL.createObjectURL(file.files[0])); else previews.delete(key);
-        const src = source(b.key, i); img.hidden = !src; if (src) img.src = src; else img.removeAttribute('src'); changed();
+        if (file.files[0]) {previews.set(key, URL.createObjectURL(file.files[0]));b.focus[i]={x:50,y:50};} else {previews.delete(key);const old=saved.get(b.key)?.images[i];b.focus[i]={x:old?.focus_x ?? 50,y:old?.focus_y ?? 50};}
+        const src = source(b.key, i); stage.hidden = !src; img.style.objectPosition=position(b,i); if (src) img.src = src; else img.removeAttribute('src'); changed();
       });
-      label.append(file); slot.append(img, label);
+      label.append(file); slot.append(stage,hint,center,label);
       const altLabel = node('label', 'Descripción de la foto (opcional)'), alt = node('input'); alt.type = 'text'; alt.maxLength = 240; alt.value = b.alts[i] || '';
       alt.addEventListener('input', () => { b.alts[i] = alt.value; changed(); }); altLabel.append(alt); slot.append(altLabel); slots.append(slot);
     }
@@ -100,8 +113,8 @@
   function restoreMetadata() {
     if (metadata.value === lastJSON && cards.size) return;
     let data; try { data = JSON.parse(metadata.value); } catch { data = null; }
-    if (!Array.isArray(data) || data.length > 12 || data.some(b => !b || !Number.isInteger(b.key) || b.key < 1 || b.key > 999999 || !['single', 'mosaic'].includes(b.layout))) data = [...saved.values()].map(b => ({ key: b.key, layout: b.layout, caption: b.caption, credit: b.credit, alts: b.images.map(i => i.alt), deleted: false }));
-    blocks = data.map(b => ({ key: b.key, layout: b.layout, caption: typeof b.caption === 'string' ? b.caption : '', credit: typeof b.credit === 'string' ? b.credit : '', alts: Array.isArray(b.alts) ? b.alts : [], deleted: !!b.deleted }));
+    if (!Array.isArray(data) || data.length > 12 || data.some(b => !b || !Number.isInteger(b.key) || b.key < 1 || b.key > 999999 || !['single', 'mosaic'].includes(b.layout))) data = [...saved.values()].map(b => ({ key: b.key, layout: b.layout, caption: b.caption, credit: b.credit, alts: b.images.map(i => i.alt), focus:b.images.map(i=>({x:i.focus_x ?? 50,y:i.focus_y ?? 50})), deleted: false }));
+    blocks = data.map(b => ({ key: b.key, layout: b.layout, caption: typeof b.caption === 'string' ? b.caption : '', credit: typeof b.credit === 'string' ? b.credit : '', alts: Array.isArray(b.alts) ? b.alts : [], focus:Array.from({length:b.layout==='mosaic'?5:1},(_,i)=>({x:clamp(b.focus?.[i]?.x ?? saved.get(b.key)?.images[i]?.focus_x ?? 50),y:clamp(b.focus?.[i]?.y ?? saved.get(b.key)?.images[i]?.focus_y ?? 50)})), deleted: !!b.deleted }));
     for (const url of previews.values()) URL.revokeObjectURL(url); previews.clear(); container.replaceChildren(); cards.clear();
     blocks.forEach(createCard); nextKey = Math.max(0, ...blocks.map(b => b.key)) + 1; sync(); status();
   }
@@ -112,7 +125,7 @@
   }
   root.querySelectorAll('[data-add-photo]').forEach(el => el.addEventListener('click', () => {
     if (blocks.length >= 12 || nextKey > 999999) return;
-    const b = { key: nextKey++, layout: el.dataset.addPhoto, caption: '', credit: '', alts: [], deleted: false };
+    const b = { key: nextKey++, layout: el.dataset.addPhoto, caption: '', credit: '', alts: [], focus:[], deleted: false };
     blocks.push(b); createCard(b); changed(); cards.get(b.key).scrollIntoView({ block: 'nearest', behavior: 'auto' });
   }));
   body.addEventListener('input', status);

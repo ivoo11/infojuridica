@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__.'/bootstrap.php';
+require_once __DIR__.'/image-focus.php';
 function ij_interview_photos_ready(): void {
     static $ready=false;
     if(!$ready && ij_live()){ij_db()->exec(file_get_contents(__DIR__.'/../database/interview-photos.sql'));$ready=true;}
@@ -12,7 +13,7 @@ function ij_interview_photo_blocks(int $postId): array {
 }
 function ij_interview_photo_revision(array $blocks): string {return hash('sha256',json_encode($blocks,JSON_THROW_ON_ERROR));}
 function ij_interview_photo_metadata(array $blocks): string {
-    return json_encode(array_map(fn($b)=>['key'=>$b['key'],'layout'=>$b['layout'],'caption'=>$b['caption'],'credit'=>$b['credit'],'alts'=>array_column($b['images'],'alt'),'deleted'=>false],$blocks),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+    return json_encode(array_map(fn($b)=>['key'=>$b['key'],'layout'=>$b['layout'],'caption'=>$b['caption'],'credit'=>$b['credit'],'alts'=>array_column($b['images'],'alt'),'focus'=>array_map(fn($image)=>['x'=>(int)($image['focus_x'] ?? 50),'y'=>(int)($image['focus_y'] ?? 50)],$b['images']),'deleted'=>false],$blocks),JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
 }
 function ij_interview_photo_prepare(string $raw,array $stored,string $body,array &$newFiles,array &$discardFiles): array {
     if(strlen($raw)>50000)throw new InvalidArgumentException('Los bloques de fotos son demasiado extensos.');
@@ -36,7 +37,9 @@ function ij_interview_photo_prepare(string $raw,array $stored,string $body,array
             $src=$old['images'][$i]['src'] ?? '';$new=ij_upload('interview_photo_'.$key.'_'.$i);
             if($new){$newFiles[]=$new;if($src)$discardFiles[]=$src;$src=$new;}
             if(!$src)throw new InvalidArgumentException('Completá las '.($count===1?'foto del bloque ':'5 fotos del mosaico ').$key.' antes de guardar. Podés quitar el bloque si todavía no tenés las imágenes.');
-            $images[]=['src'=>$src,'alt'=>trim($alt)];
+            $point=$b['focus'][$i] ?? ['x'=>$old['images'][$i]['focus_x'] ?? 50,'y'=>$old['images'][$i]['focus_y'] ?? 50];
+            if(!is_array($point))throw new InvalidArgumentException('Revisá el encuadre de la foto.');
+            $images[]=['src'=>$src,'alt'=>trim($alt),'focus_x'=>ij_image_focus_value($point['x'] ?? 50),'focus_y'=>ij_image_focus_value($point['y'] ?? 50)];
         }
         $result[]=['key'=>$key,'layout'=>$b['layout'],'images'=>$images,'caption'=>trim($b['caption']),'credit'=>trim($b['credit'])];
     }
@@ -71,7 +74,7 @@ function ij_interview_photo_cleanup(array $paths,bool $checkReferences=true): vo
 function ij_interview_photo_html(array $block): string {
     $layout=$block['layout']==='mosaic'?'mosaic':'single';
     $html='<figure class="interview-photos interview-photos-'.$layout.'"><div class="interview-photo-grid">';
-    foreach($block['images'] as $i=>$image)$html.='<div class="interview-photo-cell"><img src="'.ij_e($image['src']).'" alt="'.ij_e($image['alt'] ?: 'Fotografía de la entrevista').'" loading="lazy"></div>';
+    foreach($block['images'] as $i=>$image)$html.='<div class="interview-photo-cell"><img src="'.ij_e($image['src']).'" alt="'.ij_e($image['alt'] ?: 'Fotografía de la entrevista').'" style="object-position:'.ij_image_position($image).'" loading="lazy"></div>';
     $html.='</div>';
     if($block['caption']!=='' || $block['credit']!=='')$html.='<figcaption>'.ij_e($block['caption']).($block['caption']!=='' && $block['credit']!==''?' · ':'').ij_e($block['credit']).'</figcaption>';
     return $html.'</figure>';
