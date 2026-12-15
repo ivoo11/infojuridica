@@ -1,6 +1,6 @@
 <section class="article-share" id="compartir" aria-labelledby="shareHeading">
     <div class="article-share-intro">
-        <h2 id="shareHeading"><?= $isOpinion ? '¿Te gustó esta columna?' : '¿Te gustó esta nota?' ?></h2>
+        <h2 id="shareHeading"><?= $isOpinion ? '¿Te gustó esta columna?' : (!empty($isInterview) ? '¿Te gustó esta entrevista?' : '¿Te gustó esta nota?') ?></h2>
         <p>Compartila con alguien a quien le pueda interesar.</p>
     </div>
     <div class="article-share-actions">
