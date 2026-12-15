@@ -157,3 +157,12 @@ La home incluye una pieza editorial de suscripción debajo de las noticias secun
 ## Archivo de Opinión
 
 /opinion/ reúne las columnas publicadas y visibles, con autor, retrato circular, bajada y fecha, de más reciente a más antigua y con seis columnas por página. La home sigue mostrando solo las últimas tres. «Todas las columnas» aparece debajo de ese bloque únicamente cuando hay más de tres columnas visibles; en ese mismo umbral, Opinión en el menú y el footer lleva al archivo en lugar de /#opinion. Los borradores y las publicaciones programadas aún futuras no se cuentan. El cambio se activa automáticamente sin configuración del CMS.
+
+
+## Fotos dentro de entrevistas
+
+Solo el formato Entrevista muestra el panel «Fotos dentro de la entrevista». Admite hasta 12 bloques independientes: foto única horizontal o mosaico con una imagen grande y cuatro pequeñas. Cada bloque se inserta con «Insertar aquí» como un párrafo `[[fotos:N]]`; se puede mover esa marca o repetirla. El cuerpo conserva preguntas, respuestas, negritas, citas y enlaces.
+
+Las imágenes se validan y optimizan con el mismo cargador de la portada y se guardan junto con la publicación. Los archivos recién seleccionados no forman parte del respaldo automático de texto; deben seleccionarse nuevamente si se abandona el editor antes de guardar. La configuración, epígrafes y marcas sí forman parte de ese respaldo. El editor respeta el límite de archivos por subida de PHP; se pueden guardar bloques en varias tandas.
+
+Quitar una marca oculta el bloque en la web después de guardar, pero conserva sus fotos para reinsertarlo. «Eliminar bloque y sus fotos» requiere confirmación y solo elimina al guardar con éxito. Un guardado fallido no borra imágenes existentes; tampoco se eliminan archivos todavía referenciados por otros bloques, portadas o autores. Si dos editores cambian los bloques simultáneamente se pide revisar la versión guardada antes de sobrescribirlos. El almacenamiento adicional se crea automáticamente en `interview_photo_blocks` (definición en `database/interview-photos.sql`) y no cambia URLs ni posiciones de portada.

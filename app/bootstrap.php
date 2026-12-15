@@ -53,12 +53,13 @@ function ij_inline(string $text,int $depth=0): string {
     }
     return $html.ij_e(substr($text,$cursor));
 }
-function ij_body(string $body,bool $interview=false): string {
+function ij_body(string $body,bool $interview=false,?callable $photos=null): string {
     // Texto plano: párrafos, ## subtítulos y > citas; nunca ejecuta HTML editorial.
     $html = '';
     foreach (preg_split('/\R\s*\R/u', trim($body)) as $block) {
         if ($block === '') continue;
-        if ($interview && str_starts_with($block, '? ')) $html .= '<h2 class="interview-question">' . ij_inline(substr($block,2)) . '</h2>';
+        if($interview && $photos && preg_match('/^\[\[fotos:([1-9][0-9]{0,5})\]\]$/D',trim($block),$photoMatch))$html.=$photos((int)$photoMatch[1]);
+        elseif ($interview && str_starts_with($block, '? ')) $html .= '<h2 class="interview-question">' . ij_inline(substr($block,2)) . '</h2>';
         elseif (str_starts_with($block, '## ')) $html .= '<h2>' . ij_inline(substr($block,3)) . '</h2>';
         elseif (str_starts_with($block, '> ')) $html .= '<blockquote>' . nl2br(ij_inline(preg_replace('/^> ?/m','',$block))) . '</blockquote>';
         else $html .= '<p>' . nl2br(ij_inline($block)) . '</p>';

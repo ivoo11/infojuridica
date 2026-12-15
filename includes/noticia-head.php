@@ -30,6 +30,7 @@
 <?php if (!ij_live() || !empty($isPreview) || !empty($isUnlisted)): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
 <link rel="stylesheet" href="/assets/css/navigation.css?v=<?= filemtime(__DIR__ . '/../assets/css/navigation.css') ?>">
 <link rel="stylesheet" href="/assets/css/noticia.css?v=<?= filemtime(__DIR__ . '/../assets/css/noticia.css') ?>">
+<?php if(!empty($isInterview)):?><link rel="stylesheet" href="/assets/css/interview-photos.css?v=<?= filemtime(__DIR__.'/../assets/css/interview-photos.css') ?>"><?php endif;?>
 </head>
 
 <body>

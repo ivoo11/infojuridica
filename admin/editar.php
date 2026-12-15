@@ -10,6 +10,9 @@ if($id && in_array($p['type'],['news','interview'],true) && ij_is_interview((int
 require_once __DIR__.'/../app/editor-recovery.php';
 $focus=['focus_x'=>50,'focus_y'=>50];
 if($id){$s=$db->prepare('SELECT focus_x,focus_y FROM post_image_focus WHERE post_id=?');$s->execute([$id]);$focus=$s->fetch() ?: $focus;}
+require_once __DIR__.'/../app/interview-photos.php';ij_interview_photos_ready();
+$photoBlocks=$id ? ij_interview_photo_blocks((int)$id) : [];
+$photoMetadata=ij_interview_photo_metadata($photoBlocks);$photoRevision=ij_interview_photo_revision($photoBlocks);$newPhotoFiles=[];$discardPhotoFiles=[];$preparedPhotoBlocks=null;
 $recoveryKey=$id ? 'post-'.$id : (is_string($_GET['recovery'] ?? null) && ij_recovery_key('new-'.$_GET['recovery']) ? 'new-'.$_GET['recovery'] : 'new-'.bin2hex(random_bytes(16)));
 $document=$id ? ij_document((int)$id) : null;$documentLabel=$document['label'] ?? 'Fallo completo';$newDocument=null;
 $slugValue='';if ($id) { $s=$db->prepare('SELECT slug FROM post_urls WHERE post_id=?');$s->execute([$id]);$slugValue=$s->fetchColumn() ?: ''; }
@@ -20,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     ij_check_csrf();$documentLabel=ij_field('document_label');$slugValue=ij_field('slug');$dateValue=ij_field('published_at');$pastDateValue=ij_field('backdated_at');
     foreach (['type','title','summary','body','category_id','author_id','image_alt','image_caption'] as $key) $p[$key]=in_array($key,['image_alt','image_caption'],true) && !isset($_POST[$key]) ? $p[$key] : ij_field($key);
     $action=ij_field('action');
+    if(isset($_POST['interview_blocks']) && is_string($_POST['interview_blocks']))$photoMetadata=$_POST['interview_blocks'];
     $p['in_context']=isset($_POST['in_context']) ? 1 : 0;
     try {
         if(in_array($p['type'],['news','interview'],true))foreach(['focus_x','focus_y'] as $axis)$focus[$axis]=ij_image_focus_value($_POST[$axis] ?? (string)$focus[$axis]);
@@ -42,6 +46,11 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             $p['published_at']=$d->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
         } elseif (in_array($action,['publish','unlisted'],true)) $p['published_at']=$originalDate && $originalDate<=ij_now() ? $originalDate : ij_now();
         else $p['published_at']=$originalDate;
+        if($p['type']!=='interview' && preg_match('/\[\[fotos:[1-9][0-9]{0,5}\]\]/u',$p['body']))throw new InvalidArgumentException('Los bloques de fotos son exclusivos de entrevistas. Volvé a Entrevista o quitá sus marcas del cuerpo para cambiar de tipo.');
+        if($p['type']==='interview'){
+            if(!hash_equals($photoRevision,ij_field('interview_photos_revision')))throw new InvalidArgumentException('Los bloques de fotos cambiaron en otra edición. Guardá una copia del texto y recargá para revisar las fotos actuales.');
+            [$preparedPhotoBlocks,$p['body']]=ij_interview_photo_prepare($photoMetadata,$photoBlocks,$p['body'],$newPhotoFiles,$discardPhotoFiles);
+        }
         $image=in_array($p['type'],['news','interview'],true) ? ij_upload('image') : null;if ($image) $p['image']=$image;
         if ($p['status']!=='draft' && in_array($p['type'],['news','interview'],true) && !$p['image']) throw new InvalidArgumentException('Agregá una imagen antes de publicar la noticia.');
         if(!$documentLabel || mb_strlen($documentLabel)>160)throw new InvalidArgumentException('El nombre del documento debe tener entre 1 y 160 caracteres.');
@@ -51,6 +60,10 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         if ($id) { $s=$db->prepare('UPDATE posts SET '.implode(',',array_map(fn($k)=>$k.'=?',$keys)).',updated_at=UTC_TIMESTAMP() WHERE id=?');$values[]=$id; }
         else $s=$db->prepare('INSERT INTO posts ('.implode(',',$keys).') VALUES ('.implode(',',array_fill(0,count($keys),'?')).')');
         $db->beginTransaction();
+        if($p['type']==='interview' && $id){
+            $lock=$db->prepare('SELECT id FROM posts WHERE id=? FOR UPDATE');$lock->execute([$id]);
+            if(!hash_equals($photoRevision,ij_interview_photo_revision(ij_interview_photo_blocks((int)$id))))throw new InvalidArgumentException('Los bloques de fotos cambiaron en otra edición. Conservá el texto y recargá el editor.');
+        }
         $s->execute($values);
         $savedId=$id ?: (int)$db->lastInsertId();
         ij_assign_slug($savedId,$p['title'],$slugValue);
@@ -59,11 +72,14 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         if($newDocument){$s=$db->prepare('INSERT INTO post_documents(post_id,filename,label,size_bytes) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE filename=VALUES(filename),label=VALUES(label),size_bytes=VALUES(size_bytes)');$s->execute([$savedId,$newDocument['filename'],$documentLabel,$newDocument['size_bytes']]);}
         elseif(isset($_POST['remove_document'])){$s=$db->prepare('DELETE FROM post_documents WHERE post_id=?');$s->execute([$savedId]);}
         elseif($document){$s=$db->prepare('UPDATE post_documents SET label=? WHERE post_id=?');$s->execute([$documentLabel,$savedId]);}
+        if($preparedPhotoBlocks!==null)ij_interview_photo_save($savedId,$preparedPhotoBlocks);
         $db->commit();
+        $newPhotoFiles=[];
+        try{ij_interview_photo_cleanup($discardPhotoFiles);}catch(Throwable $cleanupError){error_log('INFO JURIDICA: no se pudo completar la limpieza de fotos de entrevista.');}
         ij_recovery_clear((int)$user['id'],$recoveryKey);$_SESSION['editor_saved']='ij-editor-'.$user['id'].'-'.$recoveryKey;
         $notice=['unlisted'=>'oculta','draft'=>'borrador','publish'=>'publicada','update'=>'actualizada','schedule'=>'programada','backdate'=>'publicada'][$action];
         header('Location: /admin/?guardado='.$notice);exit;
-    } catch (InvalidArgumentException $e) { if ($db->inTransaction()) $db->rollBack();$error=$e->getMessage();if($newDocument){$file=ij_document_file($newDocument);if($file)unlink($file);$newDocument=null;} }
+    } catch (InvalidArgumentException $e) { if ($db->inTransaction()) $db->rollBack();$error=$e->getMessage();ij_interview_photo_cleanup($newPhotoFiles,false);$newPhotoFiles=[];if($newDocument){$file=ij_document_file($newDocument);if($file)unlink($file);$newDocument=null;} }catch(Throwable $e){if($db->inTransaction())$db->rollBack();ij_interview_photo_cleanup($newPhotoFiles,false);throw $e;}
 }
 $pageTitle=$id ? 'Editar publicación' : 'Nueva publicación';require __DIR__.'/_head.php';
 ?>
@@ -75,6 +91,7 @@ $pageTitle=$id ? 'Editar publicación' : 'Nueva publicación';require __DIR__.'/
 <details><summary>Enlace de la publicación</summary><label>Slug<input name="slug" value="<?= ij_e($slugValue) ?>" maxlength="180" placeholder="Se genera automáticamente desde el título"><span class="help">Por ejemplo: biglieri-presento-sus-propuestas. Sin espacios ni tildes. Al editar el título se conserva el enlace. Si cambiás el slug, el enlace anterior redirige al nuevo.</span></label></details>
 <label>Bajada<textarea name="summary" rows="3" maxlength="1000"><?= ij_e($p['summary']) ?></textarea></label>
 <div class="body-editor"><label for="articleBody">Cuerpo</label><div class="editor-tools" role="group" aria-label="Formato del texto"><button type="button" data-inline="bold"><strong>Negrita</strong></button><button type="button" data-inline="link">Enlace</button><button type="button" data-format="quote">Cita destacada</button><button type="button" data-format="question" <?= $p['type']!=='interview' ? 'hidden' : '' ?>>Pregunta</button><button type="button" data-format="heading">Subtítulo</button><button type="button" data-format="paragraph">Párrafo</button></div><div id="linkEditor" class="editor-link-panel" hidden role="group" aria-label="Editar enlace"><label>Texto del enlace<input id="linkText" maxlength="1000" disabled></label><label>Dirección del enlace<input id="linkUrl" type="url" placeholder="https://" maxlength="2048" disabled></label><p id="linkError" class="error" role="alert" hidden></p><div class="publish-actions"><button type="button" id="applyLink">Aplicar enlace</button><button type="button" id="removeLink" hidden>Quitar enlace</button><button type="button" id="cancelLink">Cancelar</button></div></div><textarea id="articleBody" name="body" rows="14" maxlength="100000"><?= ij_e($p['body']) ?></textarea><p class="help">Seleccioná una palabra o frase y pulsá Negrita (también Ctrl+B o ⌘B). Volvé a pulsarlo para quitarla. Para vincular una palabra o frase, usá Enlace (Ctrl+K o ⌘K). Para citas, subtítulos y preguntas, seleccioná el párrafo. En entrevistas, las preguntas llevan ? al inicio; las respuestas se escriben normalmente.</p><details id="bodyPreview"><summary>Ver formato del texto</summary><div id="bodyPreviewContent" class="editor-body-preview"></div></details></div>
+<?php require __DIR__.'/../includes/interview-photos-editor.php'; ?>
 <label><span id="publicationPersonLabel"><?= $p['type']==='interview'?'Persona entrevistada':'Autor' ?></span><select name="author_id"><option value=""><?= $p['type']==='interview'?'Seleccioná al entrevistado':'Redacción INFO JURÍDICA' ?></option><?php foreach ($authors as $a): ?><option value="<?= $a['id'] ?>" <?= $p['author_id']==$a['id']?'selected':'' ?>><?= ij_e($a['name']) ?></option><?php endforeach; ?></select><span class="help">Obligatorio para Opinión y Entrevista. Podés cargarlo en <a href="/admin/autores.php">Autores</a>.</span></label>
 <p id="interviewHelp" class="help" <?= $p['type']!=='interview' ? 'hidden' : '' ?>>La firma será siempre INFO JURÍDICA. Se usan el nombre y el cargo de Autores; el retrato no se agrega a la nota. Cargá una imagen de la entrevista y mencioná el nombre en el título y el cargo en la bajada.</p>
 <p id="opinionImageHelp" class="help" <?= $p['type']!=='opinion' ? 'hidden' : '' ?>>La columna usa el retrato cargado en Autores. Se muestra en círculo junto a la firma; no necesitás una imagen adicional.</p>
@@ -96,6 +113,7 @@ $pageTitle=$id ? 'Editar publicación' : 'Nueva publicación';require __DIR__.'/
 <div class="editor-secondary-actions"><?php if ($id): ?><a class="button button-danger" href="/admin/publicacion-accion.php?id=<?= (int)$id ?>&amp;accion=delete">Eliminar publicación</a> <a class="button" href="/admin/preview.php?id=<?= $id ?>" target="_blank" rel="noopener">Vista previa de la versión guardada</a><?php endif; ?></div></form>
 <link rel="stylesheet" href="/assets/css/image-focus.css?v=<?= filemtime(__DIR__.'/../assets/css/image-focus.css') ?>">
 <script defer src="/assets/js/image-focus.js?v=<?= filemtime(__DIR__.'/../assets/js/image-focus.js') ?>"></script>
+<script defer src="/assets/js/interview-photos-editor.js?v=<?= filemtime(__DIR__.'/../assets/js/interview-photos-editor.js') ?>"></script>
 <script defer src="/assets/js/editor.js?v=<?= filemtime(__DIR__.'/../assets/js/editor.js') ?>"></script>
 <script defer src="/assets/js/editor-recovery.js?v=<?= filemtime(__DIR__.'/../assets/js/editor-recovery.js') ?>"></script>
 <?php require __DIR__.'/_foot.php'; ?>

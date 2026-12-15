@@ -7,6 +7,7 @@ if (!isset($noticia)) {
 }
 $isOpinion = $isOpinion ?? false;
 $isInterview=!empty($noticia['is_interview']);
+if($isInterview)require_once __DIR__.'/app/interview-photos.php';
 $isUnlisted = ($noticia['status'] ?? '') === 'unlisted';
 if ($isUnlisted) { header('X-Robots-Tag: noindex, nofollow, noarchive');header('Cache-Control: private, no-store'); }
 
@@ -41,7 +42,7 @@ require __DIR__ . '/includes/header.php';
         <?php endif; ?>
         <div class="article-body">
             <?php if (ij_live()): ?>
-                <?= ij_body($noticia['body'],$isInterview) ?>
+                <?= $isInterview ? ij_interview_body($noticia) : ij_body($noticia['body']) ?>
             <?php else: ?>
             <p><strong>Esta es una muestra de la plantilla de noticia.</strong> El título y la bajada provienen de la portada; este cuerpo sirve exclusivamente para revisar la lectura, la tipografía y los espacios antes de incorporar contenido editorial.</p>
             <p>La página reúne los elementos de una nota: categoría, título, bajada, autor, fecha, imagen y opciones para compartir. Su composición se adapta al ancho de pantalla y mantiene la identidad visual de INFO JURÍDICA.</p>

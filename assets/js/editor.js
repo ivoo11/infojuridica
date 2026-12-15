@@ -126,6 +126,8 @@
   function render() {
     preview.replaceChildren();
     input.value.trim().split(/\r?\n\s*\r?\n/).filter(Boolean).forEach(block => {
+      const photoMark = type?.value === 'interview' && block.trim().match(/^\[\[fotos:([1-9][0-9]{0,5})\]\]$/);
+      if(photoMark){const holder=document.createElement('div');holder.className='interview-body-photo-preview';holder.textContent='Bloque de fotos '+photoMark[1];preview.append(holder);input.dispatchEvent(new CustomEvent('ij:photo-preview',{detail:{key:Number(photoMark[1]),holder}}));return;}
       const quote = block.startsWith('> '), heading = block.startsWith('## '), question = type?.value === 'interview' && block.startsWith('? ');
       const element = document.createElement(quote ? 'blockquote' : heading || question ? 'h2' : 'p');
       if (question) element.className = 'interview-question';
