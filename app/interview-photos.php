@@ -28,15 +28,15 @@ function ij_interview_photo_prepare(string $raw,array $stored,string $body,array
         if(!is_array($b) || !is_int($b['key'] ?? null) || $b['key']<1 || $b['key']>999999 || isset($seen[$b['key']]))throw new InvalidArgumentException('Revisá los identificadores de los bloques de fotos.');
         $key=$b['key'];$seen[$key]=true;$old=$existing[$key] ?? null;
         if(!empty($b['deleted'])){if($old)foreach($old['images'] as $image)$discardFiles[]=$image['src'];$deleted[]=$key;continue;}
-        if(!in_array($b['layout'] ?? '',['single','mosaic'],true))throw new InvalidArgumentException('Elegí Foto única o Mosaico para cada bloque.');
+        if(!in_array($b['layout'] ?? '',['single','duo','mosaic'],true))throw new InvalidArgumentException('Elegí Foto única o Mosaico para cada bloque.');
         if($old && $old['layout']!==$b['layout'])throw new InvalidArgumentException('Para cambiar la plantilla de un bloque guardado, agregá uno nuevo.');
         foreach(['caption'=>500,'credit'=>240] as $field=>$max)if(!is_string($b[$field] ?? null) || mb_strlen($b[$field])>$max)throw new InvalidArgumentException('Revisá el epígrafe o el crédito del bloque '.$key.'.');
-        $count=$b['layout']==='mosaic'?5:1;$images=[];
+        $count=$b['layout']==='mosaic'?5:($b['layout']==='duo'?2:1);$images=[];
         for($i=0;$i<$count;$i++){
             $alt=$b['alts'][$i] ?? '';if(!is_string($alt) || mb_strlen($alt)>240)throw new InvalidArgumentException('La descripción de cada foto admite hasta 240 caracteres.');
             $src=$old['images'][$i]['src'] ?? '';$new=ij_upload('interview_photo_'.$key.'_'.$i);
             if($new){$newFiles[]=$new;if($src)$discardFiles[]=$src;$src=$new;}
-            if(!$src)throw new InvalidArgumentException('Completá las '.($count===1?'foto del bloque ':'5 fotos del mosaico ').$key.' antes de guardar. Podés quitar el bloque si todavía no tenés las imágenes.');
+            if(!$src)throw new InvalidArgumentException('Completá las '.($count===1?'foto del bloque ':$count.' fotos del mosaico ').$key.' antes de guardar. Podés quitar el bloque si todavía no tenés las imágenes.');
             $point=$b['focus'][$i] ?? ['x'=>$old['images'][$i]['focus_x'] ?? 50,'y'=>$old['images'][$i]['focus_y'] ?? 50];
             if(!is_array($point))throw new InvalidArgumentException('Revisá el encuadre de la foto.');
             $images[]=['src'=>$src,'alt'=>trim($alt),'focus_x'=>ij_image_focus_value($point['x'] ?? 50),'focus_y'=>ij_image_focus_value($point['y'] ?? 50)];
@@ -72,7 +72,7 @@ function ij_interview_photo_cleanup(array $paths,bool $checkReferences=true): vo
     }
 }
 function ij_interview_photo_html(array $block): string {
-    $layout=$block['layout']==='mosaic'?'mosaic':'single';
+    $layout=in_array($block['layout'],['duo','mosaic'],true)?$block['layout']:'single';
     $html='<figure class="interview-photos interview-photos-'.$layout.'"><div class="interview-photo-grid">';
     foreach($block['images'] as $i=>$image)$html.='<div class="interview-photo-cell"><img src="'.ij_e($image['src']).'" alt="'.ij_e($image['alt'] ?: 'Fotografía de la entrevista').'" style="object-position:'.ij_image_position($image).'" loading="lazy"></div>';
     $html.='</div>';

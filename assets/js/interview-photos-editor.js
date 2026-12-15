@@ -33,7 +33,7 @@
     const b = blocks.find(b => b.key === key && !b.deleted); holder.replaceChildren();
     if (!b) { holder.append(node('p', `El bloque de fotos ${key} no está disponible. Revisá su marca.`, 'photo-preview-missing')); return; }
     const figure = node('figure', '', `interview-photos interview-photos-${b.layout}`), grid = node('div', '', 'interview-photo-grid');
-    const count = b.layout === 'mosaic' ? 5 : 1;
+    const count = b.layout === 'mosaic' ? 5 : b.layout === 'duo' ? 2 : 1;
     for (let i = 0; i < count; i++) {
       const cell = node('div', '', 'interview-photo-cell'), src = source(key, i);
       if (src) { const img = node('img'); img.src = src; img.alt = b.alts[i] || 'Fotografía de la entrevista'; img.style.objectPosition=position(b,i); cell.append(img); }
@@ -60,15 +60,15 @@
   function button(text, callback) { const el = node('button', text); el.type = 'button'; el.addEventListener('click', callback); return el; }
   function createCard(b) {
     const card = node('details', '', 'interview-photo-block'); card.dataset.photoKey = b.key; card.open = !saved.has(b.key);
-    const summary = node('summary', `Bloque ${b.key} · ${b.layout === 'mosaic' ? 'Mosaico de 5 fotos' : 'Foto única'}`);
+    const summary = node('summary', `Bloque ${b.key} · ${b.layout === 'mosaic' ? 'Mosaico de 5 fotos' : b.layout === 'duo' ? 'Mosaico de 2 fotos' : 'Foto única'}`);
     const state = node('p', '', 'photo-block-status'), content = node('div');
     card.append(summary, state, content);
-    const count = b.layout === 'mosaic' ? 5 : 1;
+    const count = b.layout === 'mosaic' ? 5 : b.layout === 'duo' ? 2 : 1;
     const slots = node('div', '', `gallery-upload-grid${count === 1 ? ' is-single' : ''}`);
     for (let i = 0; i < count; i++) {
-      const slot = node('div'), label = node('label', `${count === 1 ? 'Imagen' : i === 0 ? 'Foto grande' : `Foto pequeña ${i}`} · ${saved.has(b.key) ? 'Reemplazar (opcional)' : 'Subir'}`);
+      const slot = node('div'), label = node('label', `${count === 1 ? 'Imagen' : b.layout === 'duo' ? `Foto ${i + 1}` : i === 0 ? 'Foto grande' : `Foto pequeña ${i}`} · ${saved.has(b.key) ? 'Reemplazar (opcional)' : 'Subir'}`);
       const img = node('img', '', 'gallery-thumb'); img.alt = `Vista previa de la foto ${i + 1}`;
-      const stage=node('div','','gallery-focus-stage');stage.dataset.focusSlot=String(i);stage.style.aspectRatio=b.layout==='single'?'16/9':'1.1';stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label',`Encuadre de la foto ${i+1}. Arrastrá o usá las flechas del teclado.`);img.draggable=false;stage.append(img);
+      const stage=node('div','','gallery-focus-stage');stage.dataset.focusSlot=String(i);stage.style.aspectRatio=b.layout==='single'?'16/9':b.layout==='duo'?'1':'1.1';stage.tabIndex=0;stage.setAttribute('role','group');stage.setAttribute('aria-label',`Encuadre de la foto ${i+1}. Arrastrá o usá las flechas del teclado.`);img.draggable=false;stage.append(img);
       const src = source(b.key, i); if (src) img.src = src; else stage.hidden = true;
       img.style.objectPosition=position(b,i);
       let drag=null;
@@ -113,8 +113,8 @@
   function restoreMetadata() {
     if (metadata.value === lastJSON && cards.size) return;
     let data; try { data = JSON.parse(metadata.value); } catch { data = null; }
-    if (!Array.isArray(data) || data.length > 12 || data.some(b => !b || !Number.isInteger(b.key) || b.key < 1 || b.key > 999999 || !['single', 'mosaic'].includes(b.layout))) data = [...saved.values()].map(b => ({ key: b.key, layout: b.layout, caption: b.caption, credit: b.credit, alts: b.images.map(i => i.alt), focus:b.images.map(i=>({x:i.focus_x ?? 50,y:i.focus_y ?? 50})), deleted: false }));
-    blocks = data.map(b => ({ key: b.key, layout: b.layout, caption: typeof b.caption === 'string' ? b.caption : '', credit: typeof b.credit === 'string' ? b.credit : '', alts: Array.isArray(b.alts) ? b.alts : [], focus:Array.from({length:b.layout==='mosaic'?5:1},(_,i)=>({x:clamp(b.focus?.[i]?.x ?? saved.get(b.key)?.images[i]?.focus_x ?? 50),y:clamp(b.focus?.[i]?.y ?? saved.get(b.key)?.images[i]?.focus_y ?? 50)})), deleted: !!b.deleted }));
+    if (!Array.isArray(data) || data.length > 12 || data.some(b => !b || !Number.isInteger(b.key) || b.key < 1 || b.key > 999999 || !['single', 'duo', 'mosaic'].includes(b.layout))) data = [...saved.values()].map(b => ({ key: b.key, layout: b.layout, caption: b.caption, credit: b.credit, alts: b.images.map(i => i.alt), focus:b.images.map(i=>({x:i.focus_x ?? 50,y:i.focus_y ?? 50})), deleted: false }));
+    blocks = data.map(b => ({ key: b.key, layout: b.layout, caption: typeof b.caption === 'string' ? b.caption : '', credit: typeof b.credit === 'string' ? b.credit : '', alts: Array.isArray(b.alts) ? b.alts : [], focus:Array.from({length:b.layout==='mosaic'?5:b.layout==='duo'?2:1},(_,i)=>({x:clamp(b.focus?.[i]?.x ?? saved.get(b.key)?.images[i]?.focus_x ?? 50),y:clamp(b.focus?.[i]?.y ?? saved.get(b.key)?.images[i]?.focus_y ?? 50)})), deleted: !!b.deleted }));
     for (const url of previews.values()) URL.revokeObjectURL(url); previews.clear(); container.replaceChildren(); cards.clear();
     blocks.forEach(createCard); nextKey = Math.max(0, ...blocks.map(b => b.key)) + 1; sync(); status();
   }

@@ -161,7 +161,7 @@ La home incluye una pieza editorial de suscripción debajo de las noticias secun
 
 ## Fotos dentro de entrevistas
 
-Solo el formato Entrevista muestra el panel «Fotos dentro de la entrevista». Admite hasta 12 bloques independientes: foto única horizontal o mosaico con una imagen grande y cuatro pequeñas. Cada bloque se inserta con «Insertar aquí» como un párrafo `[[fotos:N]]`; se puede mover esa marca o repetirla. El cuerpo conserva preguntas, respuestas, negritas, citas y enlaces.
+Solo el formato Entrevista muestra el panel «Fotos dentro de la entrevista». Admite hasta 12 bloques independientes: foto única horizontal, mosaico de dos fotos en mitades iguales o mosaico con una imagen grande y cuatro pequeñas. El mosaico de dos mantiene sus columnas también en celular y usa la misma separación de 6 píxeles que el de cinco. Cada bloque se inserta con «Insertar aquí» como un párrafo `[[fotos:N]]`; se puede mover esa marca o repetirla. El cuerpo conserva preguntas, respuestas, negritas, citas y enlaces.
 
 Las imágenes se validan y optimizan con el mismo cargador de la portada y se guardan junto con la publicación. Los archivos recién seleccionados no forman parte del respaldo automático de texto; deben seleccionarse nuevamente si se abandona el editor antes de guardar. La configuración, epígrafes y marcas sí forman parte de ese respaldo. El editor respeta el límite de archivos por subida de PHP; se pueden guardar bloques en varias tandas.
 

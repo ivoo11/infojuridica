@@ -6,7 +6,7 @@
 <input type="hidden" name="interview_upload_count" value="0">
 <script type="application/json" id="interviewSavedPhotos"><?= json_encode($photoBlocks,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_THROW_ON_ERROR) ?></script>
 <div class="interview-photo-blocks" data-photo-blocks></div>
-<div class="editor-tools"><button type="button" data-add-photo="single">Agregar foto única</button><button type="button" data-add-photo="mosaic">Agregar mosaico de 5 fotos</button></div>
+<div class="editor-tools"><button type="button" data-add-photo="single">Agregar foto única</button><button type="button" data-add-photo="duo">Agregar mosaico de 2 fotos</button><button type="button" data-add-photo="mosaic">Agregar mosaico de 5 fotos</button></div>
 <p class="help">Quitar una marca del cuerpo oculta ese bloque al guardar, pero conserva sus fotos para reinsertarlo. Eliminar bloque y sus fotos es una acción aparte y se aplica al guardar.</p>
 <p class="help">JPG, PNG o WebP, hasta 5 MB por foto. Las fotos nuevas sin guardar deben seleccionarse de nuevo si cerrás el editor o vence la sesión.</p>
 <noscript><p class="error">Activá JavaScript para agregar y editar bloques de fotos. Los bloques guardados se conservan.</p></noscript>
