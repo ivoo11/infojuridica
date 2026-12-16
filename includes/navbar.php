@@ -9,16 +9,7 @@
         <a href="/agenda/">Agenda</a>
         <a href="<?= ij_e(ij_opinion_url()) ?>">Opinión</a>
 
-        <button
-            class="search-toggle"
-            id="searchToggle"
-            type="button"
-            aria-label="Buscar en Info Jurídica"
-            aria-controls="searchPanel"
-            aria-expanded="false"
-        >
-            <span class="search-icon" aria-hidden="true"></span>
-        </button>
+
 
     </div>
 </nav>

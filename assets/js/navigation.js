@@ -9,8 +9,13 @@
         button.setAttribute('aria-expanded', String(open));
         button.setAttribute('aria-label', open ? 'Cerrar secciones' : 'Abrir secciones');
         if (typeof closeSearch === 'function') closeSearch();
-        panel.hidden = !(open && compact.matches);
+
     };
+    document.getElementById('searchToggle')?.addEventListener('click', () => {
+        nav.classList.remove('is-menu-open');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-label', 'Abrir secciones');
+    });
     button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {

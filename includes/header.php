@@ -24,9 +24,21 @@ $headerDate = $headerDays[(int) $headerNow->format('w')] . ' ' . $headerNow->for
             >
         </a>
 
+        <div class="header-actions">
+        <button
+            class="search-toggle"
+            id="searchToggle"
+            type="button"
+            aria-label="Buscar en Info Jurídica"
+            aria-controls="searchPanel"
+            aria-expanded="false"
+        >
+            <span class="search-icon" aria-hidden="true"></span>
+        </button>
         <button class="mobile-menu" type="button" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir secciones">
             <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
+        </div>
 
         <?php require __DIR__ . '/navbar.php'; ?>
     </div>
