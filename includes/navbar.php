@@ -27,7 +27,7 @@
             <div class="search-field">
 
                 <label class="search-label" for="searchInput">
-                    BUSCAR EN INFO JURÍDICA
+                    Buscar noticias
                 </label>
 
                 <input
@@ -43,8 +43,9 @@
             <button
                 class="search-submit"
                 type="submit"
+                aria-label="Buscar noticias"
             >
-                Buscar
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
             </button>
 
         </form>

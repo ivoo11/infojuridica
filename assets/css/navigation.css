@@ -40,3 +40,15 @@
     .topbar-date { font-size: 10px; letter-spacing: .02em; }
 }
 @media (prefers-reduced-motion: reduce) { .menu-icon span { transition: none; } }
+
+/* Campo único y acción de búsqueda compacta. */
+.masthead .search-label { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap; }
+.masthead .search-form { grid-template-columns:minmax(0,1fr) 44px;gap:0;align-items:stretch; }
+.masthead .search-field { min-width:0;justify-content:center;border:1px solid #d7d7d7;border-right:0;background:#fff; }
+.masthead .search-field input { min-width:0;padding:12px 14px;font-size:18px;line-height:1.4;letter-spacing:0; }
+.masthead .search-field input::placeholder { color:#777;opacity:1; }
+.masthead .search-field:focus-within { border-color:var(--burgundy);box-shadow:inset 0 0 0 1px var(--burgundy); }
+.masthead .search-submit { display:flex;align-items:center;justify-content:center;width:44px;min-height:48px;padding:0;border:0;background:var(--burgundy);color:#fff; }
+.masthead .search-submit svg { flex-shrink:0; }
+@media(hover:hover) and (pointer:fine) { .masthead .search-submit:hover { background:#711b2d;color:#fff; } }
+@media(max-width:1100px) { .masthead .search-field input { font-size:16px; } }
