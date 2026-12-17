@@ -43,3 +43,8 @@
 
 /* Etiqueta disponible para lectores de pantalla, sin título visible. */
 .masthead .search-label { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap; }
+
+/* Acción discreta, integrada al buscador abierto. */
+.masthead .search-submit { display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 2px;border-bottom:1px solid #b8b8b8;font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink); }
+.masthead .search-submit svg { flex-shrink:0; }
+@media(hover:hover) and (pointer:fine) { .masthead .search-submit:hover { color:var(--burgundy);border-bottom-color:var(--burgundy); } }
