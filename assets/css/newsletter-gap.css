@@ -1,14 +1,19 @@
 .side-news:has(>.newsletter-gap-slot){position:relative}
 .newsletter-gap-slot{display:flex;flex-direction:column;justify-content:center;position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none}
 .newsletter-gap-slot.is-filled{visibility:visible;pointer-events:auto}
-.newsletter-gap-slot .newsletter-signup{flex:0 0 auto;width:100%;margin:0;padding:16px;background:#711b2d;color:#f5f0e7;border:0}
+.newsletter-gap-slot .newsletter-signup{flex:0 0 auto;width:100%;margin:0;padding:22px;background:var(--burgundy,#8c1832);color:#fff;border:0}
 .newsletter-gap-slot .newsletter-signup-inner{display:block;width:100%;margin:0}
 .newsletter-gap-slot .newsletter-signup-kicker{display:none}
-.newsletter-gap-slot .newsletter-inline-form{margin-top:14px}
-.newsletter-gap-slot .newsletter-signup h2{font-size:24px;color:#f5f0e7;margin:0 0 8px;line-height:1.1}
+.newsletter-gap-slot .newsletter-inline-form{margin-top:18px}
+.newsletter-gap-slot .newsletter-signup h2{font-size:28px;color:#fff;margin:0;line-height:1.12;letter-spacing:-.02em}
 .newsletter-gap-slot .newsletter-signup-copy p{display:none}
-.newsletter-gap-slot .newsletter-input-row button{background:#f5f0e7;color:#711b2d;border-color:#f5f0e7;padding:10px;font-size:12px}
-.newsletter-gap-slot .newsletter-input-row input{padding:10px;font-size:16px;border-color:#f5f0e7}
-.newsletter-gap-slot .newsletter-signup .newsletter-signup-note{color:#ead8d8;font-size:10px;line-height:1.4;margin:12px 0 0}
-.newsletter-gap-slot .newsletter-signup-status{color:#f5f0e7;font-size:12px;line-height:1.4}
+.newsletter-gap-slot .newsletter-input-row button{background:#171717;color:#fff;border-color:#171717;padding:12px;font-size:12px;flex-shrink:0}
+.newsletter-gap-slot .newsletter-input-row input{padding:12px;font-size:16px;border:1px solid #fff;color:#171717}
+.newsletter-gap-slot .newsletter-signup .newsletter-signup-note{color:rgba(255,255,255,.82);font-size:11px;line-height:1.5;margin:14px 0 0}
+.newsletter-gap-slot .newsletter-signup-status{color:#fff;font-size:12px;line-height:1.4}
 @media(max-width:1050px){.newsletter-gap-slot{display:none}}
+
+.newsletter-gap-slot .newsletter-input-row{gap:6px}
+.newsletter-gap-slot .newsletter-input-row input::placeholder{color:#707070;opacity:1}
+.newsletter-gap-slot .newsletter-input-row input:focus-visible,.newsletter-gap-slot .newsletter-input-row button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.newsletter-gap-slot .newsletter-input-row button:hover{background:#303030;border-color:#303030}}
