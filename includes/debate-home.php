@@ -1,8 +1,8 @@
 <?php
-$debates=array_values(array_filter($homeNews ?? ij_posts('news'),fn($p)=>!empty($p['is_debate'])));
-if(!$debates)return;
-usort($debates,fn($a,$b)=>strcmp($b['fecha'],$a['fecha']) ?: ($b['id']<=>$a['id']));
-$debate=$debates[0];
+$debateNews=$homeNews ?? ij_posts('news');
+$debateId=ij_home_debate_id($debateNews);$debate=null;
+foreach($debateNews as $post)if((int)$post['id']===$debateId){$debate=$post;break;}
+if(!$debate)return;
 ?>
 <section class="section home-debate" id="el-debate" aria-labelledby="debateTitle"><div class="container">
 <div class="section-header"><h2 class="section-title" id="debateTitle">El Debate</h2></div>

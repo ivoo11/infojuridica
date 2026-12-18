@@ -4,7 +4,7 @@ require_once __DIR__.'/../app/home-slots.php';
 [$lead,$side]=ij_home_selection($homeNews);
 $coverIds=array_map(fn($post)=>(int)$post['id'],$side);
 if($lead)$coverIds[]=(int)$lead['id'];
-$latestNews=array_values(array_filter($homeNews,fn($post)=>!in_array((int)$post['id'],$coverIds,true)));
+$latestNews=array_values(array_filter(ij_home_news_eligible($homeNews),fn($post)=>!in_array((int)$post['id'],$coverIds,true)));
 ?>
 <link rel="stylesheet" href="/assets/css/newsletter-gap.css?v=<?= filemtime(__DIR__.'/../assets/css/newsletter-gap.css') ?>">
 <script defer src="/assets/js/newsletter-gap.js?v=<?= filemtime(__DIR__.'/../assets/js/newsletter-gap.js') ?>"></script>

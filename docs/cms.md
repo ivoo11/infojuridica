@@ -177,3 +177,5 @@ Editar nombre o cargo sin ajustar ni reemplazar el retrato conserva su archivo a
 
 ## El Debate
 En Tipo elegí Debate. Usa el mismo cuerpo, imagen, enfoque y acciones de una noticia normal; la categoría queda guardada para clasificación interna, mientras que las etiquetas públicas y la ubicación muestran DEBATE. Las URL y los slugs conservan el formato /noticias/. La home muestra solamente el Debate publicado más reciente, debajo de En contexto; borradores, ocultas y programadas para el futuro no entran. Si no hay Debates publicados, no aparece el bloque. Los Debates quedan fuera de las tres tarjetas de En contexto.
+
+La publicación destacada de El Debate no se repite en las posiciones superiores de portada ni en Últimas noticias. Si ocupaba una posición fija, se libera ese lugar y se completa por fecha; los demás fijos se conservan. El listado general y las búsquedas siguen incluyéndola.
