@@ -112,7 +112,7 @@
 
 /* El Debate: una única pieza horizontal, con ritmo propio. */
 #el-debate,#en-contexto + .home-agenda,#el-debate + .home-agenda { border-top:0; }
-#el-debate { padding-top:0; }
+#el-debate,#el-debate + .home-agenda { padding-top:0; }
 .debate-feature { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:#171717;color:#fff; }
 .debate-copy { padding:40px;align-self:center;min-width:0; }
 .debate-copy h3 { margin:0 0 22px;font:400 clamp(28px,3.1vw,44px)/1.13 var(--serif);letter-spacing:-.025em;color:#fff; }
