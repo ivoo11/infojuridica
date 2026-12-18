@@ -18,7 +18,7 @@ function ij_seo_organization(): array {
 }
 function ij_seo_article(array $post): array {
     $url=ij_seo_url($post['url']);$opinion=($post['type'] ?? '')==='opinion';
-    $article=['@type'=>$opinion?'Article':'NewsArticle','@id'=>$url.'#article','mainEntityOfPage'=>['@type'=>'WebPage','@id'=>$url],'url'=>$url,'headline'=>$post['titulo'],'description'=>$post['bajada'],'inLanguage'=>'es-AR','articleSection'=>$opinion?'Opinión':($post['category_name'] ?? $post['categoria']),'publisher'=>ij_seo_organization()];
+    $article=['@type'=>$opinion?'Article':'NewsArticle','@id'=>$url.'#article','mainEntityOfPage'=>['@type'=>'WebPage','@id'=>$url],'url'=>$url,'headline'=>$post['titulo'],'description'=>$post['bajada'],'inLanguage'=>'es-AR','articleSection'=>$opinion?'Opinión':(!empty($post['is_debate']) ? 'Debate' : ($post['category_name'] ?? $post['categoria'])),'publisher'=>ij_seo_organization()];
     $published=ij_seo_date($post['published_at'] ?? null);$modified=ij_seo_date($post['updated_at'] ?? null);
     if($published)$article['datePublished']=$published;
     if($modified)$article['dateModified']=$published && $published>$modified?$published:$modified;
@@ -29,10 +29,10 @@ function ij_seo_article(array $post): array {
         $article['author']=['@type'=>'Organization','@id'=>IJ_SEO_ORIGIN.'/#organization','name'=>'INFO JURÍDICA'];
         if(!empty($post['author_name']))$article['about']=['@type'=>'Person','name'=>$post['author_name']];
     }
-    $category=$opinion?'/opinion/':'/'.($post['category_slug'] ?? 'noticias').'/';
+    $category=$opinion?'/opinion/':(!empty($post['is_debate']) ? '/#el-debate' : '/'.($post['category_slug'] ?? 'noticias').'/');
     $breadcrumb=['@type'=>'BreadcrumbList','itemListElement'=>[
         ['@type'=>'ListItem','position'=>1,'name'=>'Inicio','item'=>IJ_SEO_ORIGIN.'/'],
-        ['@type'=>'ListItem','position'=>2,'name'=>$opinion?'Opinión':($post['category_name'] ?? $post['categoria']),'item'=>ij_seo_url($category)],
+        ['@type'=>'ListItem','position'=>2,'name'=>$opinion?'Opinión':(!empty($post['is_debate']) ? 'Debate' : ($post['category_name'] ?? $post['categoria'])),'item'=>ij_seo_url($category)],
         ['@type'=>'ListItem','position'=>3,'name'=>$post['titulo'],'item'=>$url]
     ]];
     return ['@context'=>'https://schema.org','@graph'=>[$article,$breadcrumb]];

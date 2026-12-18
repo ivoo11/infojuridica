@@ -2,11 +2,13 @@
 require __DIR__.'/../app/admin.php';$user=ij_require_user();require_once __DIR__.'/../app/slugs.php';ij_slugs_ready();require_once __DIR__.'/../app/documents.php';ij_documents_ready();
 require_once __DIR__.'/../app/image-focus.php';ij_image_focus_ready();
 require_once __DIR__.'/../app/interviews.php';ij_interviews_ready();
+require_once __DIR__.'/../app/debates.php';ij_debates_ready();
 $id=filter_var($_GET['id'] ?? 0,FILTER_VALIDATE_INT);if ($id===false || $id<0) { http_response_code(404);exit('Publicación no encontrada.'); }
 $db=ij_db();$categories=$db->query('SELECT * FROM categories ORDER BY id')->fetchAll();$authors=$db->query('SELECT * FROM authors ORDER BY name')->fetchAll();
 $p=['type'=>'news','title'=>'','summary'=>'','body'=>'','category_id'=>$categories[0]['id'],'author_id'=>'','image'=>'','image_alt'=>'','image_caption'=>'','status'=>'draft','published_at'=>null,'featured'=>0,'in_context'=>0,'home_order'=>0];
 if ($id) { $s=$db->prepare('SELECT * FROM posts WHERE id=?');$s->execute([$id]);$p=$s->fetch();if (!$p) { http_response_code(404);exit('Publicación no encontrada.'); } }
-if($id && in_array($p['type'],['news','interview'],true) && ij_is_interview((int)$id))$p['type']='interview';
+if($id && in_array($p['type'],['news','interview','debate'],true) && ij_is_interview((int)$id))$p['type']='interview';
+if($id && $p['type']==='news' && ij_is_debate((int)$id))$p['type']='debate';
 require_once __DIR__.'/../app/editor-recovery.php';
 $focus=['focus_x'=>50,'focus_y'=>50];
 if($id){$s=$db->prepare('SELECT focus_x,focus_y FROM post_image_focus WHERE post_id=?');$s->execute([$id]);$focus=$s->fetch() ?: $focus;}
@@ -26,8 +28,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
     if(isset($_POST['interview_blocks']) && is_string($_POST['interview_blocks']))$photoMetadata=$_POST['interview_blocks'];
     $p['in_context']=isset($_POST['in_context']) ? 1 : 0;
     try {
-        if(in_array($p['type'],['news','interview'],true))foreach(['focus_x','focus_y'] as $axis)$focus[$axis]=ij_image_focus_value($_POST[$axis] ?? (string)$focus[$axis]);
-        if (!in_array($action,['draft','unlisted','publish','update','schedule','backdate'],true) || !in_array($p['type'],['news','opinion','interview'],true)) throw new InvalidArgumentException('Seleccioná una acción y un tipo válidos.');
+        if(in_array($p['type'],['news','interview','debate'],true))foreach(['focus_x','focus_y'] as $axis)$focus[$axis]=ij_image_focus_value($_POST[$axis] ?? (string)$focus[$axis]);
+        if (!in_array($action,['draft','unlisted','publish','update','schedule','backdate'],true) || !in_array($p['type'],['news','opinion','interview','debate'],true)) throw new InvalidArgumentException('Seleccioná una acción y un tipo válidos.');
         if ($action==='update' && (!$id || !in_array($originalStatus,['published','unlisted'],true))) throw new InvalidArgumentException('Esta publicación todavía no está publicada. Elegí guardar borrador o publicar ahora.');
         $p['status']=$action==='draft' ? 'draft' : ($action==='unlisted' ? 'unlisted' : ($action==='update' ? $originalStatus : 'published'));
         if (!$p['title'] || mb_strlen($p['title'])>240 || mb_strlen($p['summary'])>1000 || mb_strlen($p['body'])>100000) throw new InvalidArgumentException('Agregá un título. Límites: título 240 caracteres, bajada 1000 y cuerpo 100.000.');
@@ -51,12 +53,12 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
             if(!hash_equals($photoRevision,ij_field('interview_photos_revision')))throw new InvalidArgumentException('Los bloques de fotos cambiaron en otra edición. Guardá una copia del texto y recargá para revisar las fotos actuales.');
             [$preparedPhotoBlocks,$p['body']]=ij_interview_photo_prepare($photoMetadata,$photoBlocks,$p['body'],$newPhotoFiles,$discardPhotoFiles);
         }
-        $image=in_array($p['type'],['news','interview'],true) ? ij_upload('image') : null;if ($image) $p['image']=$image;
-        if ($p['status']!=='draft' && in_array($p['type'],['news','interview'],true) && !$p['image']) throw new InvalidArgumentException('Agregá una imagen antes de publicar la noticia.');
+        $image=in_array($p['type'],['news','interview','debate'],true) ? ij_upload('image') : null;if ($image) $p['image']=$image;
+        if ($p['status']!=='draft' && in_array($p['type'],['news','interview','debate'],true) && !$p['image']) throw new InvalidArgumentException('Agregá una imagen antes de publicar la noticia.');
         if(!$documentLabel || mb_strlen($documentLabel)>160)throw new InvalidArgumentException('El nombre del documento debe tener entre 1 y 160 caracteres.');
         $newDocument=ij_document_upload('document');
         $keys=['type','title','summary','body','category_id','author_id','image','image_alt','image_caption','status','published_at','in_context'];
-        $values=array_map(fn($k)=>$k==='type' && $p[$k]==='interview' ? 'news' : ($k==='author_id' && $p[$k]==='' ? null : $p[$k]),$keys);
+        $values=array_map(fn($k)=>$k==='type' && in_array($p[$k],['interview','debate'],true) ? 'news' : ($k==='author_id' && $p[$k]==='' ? null : $p[$k]),$keys);
         if ($id) { $s=$db->prepare('UPDATE posts SET '.implode(',',array_map(fn($k)=>$k.'=?',$keys)).',updated_at=UTC_TIMESTAMP() WHERE id=?');$values[]=$id; }
         else $s=$db->prepare('INSERT INTO posts ('.implode(',',$keys).') VALUES ('.implode(',',array_fill(0,count($keys),'?')).')');
         $db->beginTransaction();
@@ -68,7 +70,8 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         $savedId=$id ?: (int)$db->lastInsertId();
         ij_assign_slug($savedId,$p['title'],$slugValue);
         if($p['type']==='interview'){$s=$db->prepare('INSERT IGNORE INTO post_interviews(post_id) VALUES(?)');$s->execute([$savedId]);}else{$s=$db->prepare('DELETE FROM post_interviews WHERE post_id=?');$s->execute([$savedId]);}
-        if(in_array($p['type'],['news','interview'],true)){$s=$db->prepare('INSERT INTO post_image_focus(post_id,focus_x,focus_y) VALUES(?,?,?) ON DUPLICATE KEY UPDATE focus_x=VALUES(focus_x),focus_y=VALUES(focus_y)');$s->execute([$savedId,$focus['focus_x'],$focus['focus_y']]);}
+        if($p['type']==='debate'){$s=$db->prepare('INSERT IGNORE INTO post_debates(post_id) VALUES(?)');$s->execute([$savedId]);}else{$s=$db->prepare('DELETE FROM post_debates WHERE post_id=?');$s->execute([$savedId]);}
+        if(in_array($p['type'],['news','interview','debate'],true)){$s=$db->prepare('INSERT INTO post_image_focus(post_id,focus_x,focus_y) VALUES(?,?,?) ON DUPLICATE KEY UPDATE focus_x=VALUES(focus_x),focus_y=VALUES(focus_y)');$s->execute([$savedId,$focus['focus_x'],$focus['focus_y']]);}
         if($newDocument){$s=$db->prepare('INSERT INTO post_documents(post_id,filename,label,size_bytes) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE filename=VALUES(filename),label=VALUES(label),size_bytes=VALUES(size_bytes)');$s->execute([$savedId,$newDocument['filename'],$documentLabel,$newDocument['size_bytes']]);}
         elseif(isset($_POST['remove_document'])){$s=$db->prepare('DELETE FROM post_documents WHERE post_id=?');$s->execute([$savedId]);}
         elseif($document){$s=$db->prepare('UPDATE post_documents SET label=? WHERE post_id=?');$s->execute([$documentLabel,$savedId]);}
@@ -86,7 +89,7 @@ $pageTitle=$id ? 'Editar publicación' : 'Nueva publicación';require __DIR__.'/
 <div id="editorRecovery" class="editor-recovery" role="status" aria-live="polite"><span id="editorSaveStatus">Los cambios de texto se respaldan automáticamente en este dispositivo.</span><div id="editorRecoveryActions" hidden><button type="button" id="restoreEditor">Recuperar texto</button><button type="button" id="discardEditorRecovery">Descartar respaldo</button></div><a id="editorLogin" hidden href="/admin/login.php?next=<?= rawurlencode('/admin/editar.php'.($id?'?id='.$id:'?recovery='.substr($recoveryKey,4))) ?>">Volver a iniciar sesión y continuar</a></div>
 <form class="editor" data-recovery-key="<?= ij_e($recoveryKey) ?>" data-user-id="<?= (int)$user['id'] ?>" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf" value="<?= ij_csrf() ?>">
 <?php if ($error): ?><p class="error" role="alert"><?= ij_e($error) ?></p><?php endif; ?>
-<div class="form-grid"><label>Tipo<select name="type"><option value="news" <?= in_array($p['type'],['news','interview'],true)?'selected':'' ?>>Noticia</option><option value="interview" <?= $p['type']==='interview'?'selected':'' ?>>Entrevista</option><option value="opinion" <?= $p['type']==='opinion'?'selected':'' ?>>Columna de opinión</option></select></label><label>Categoría<select name="category_id"><?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= $p['category_id']==$c['id']?'selected':'' ?>><?= ij_e($c['name']) ?></option><?php endforeach; ?></select></label></div>
+<div class="form-grid"><label>Tipo<select name="type"><option value="news" <?= $p['type']==='news'?'selected':'' ?>>Noticia</option><option value="interview" <?= $p['type']==='interview'?'selected':'' ?>>Entrevista</option><option value="debate" <?= $p['type']==='debate'?'selected':'' ?>>Debate</option><option value="opinion" <?= $p['type']==='opinion'?'selected':'' ?>>Columna de opinión</option></select></label><label>Categoría<span id="debateCategoryHelp" class="help" <?= $p['type']!=='debate'?'hidden':'' ?>>Clasificación interna: no se muestra en la publicación.</span><select name="category_id"><?php foreach ($categories as $c): ?><option value="<?= $c['id'] ?>" <?= $p['category_id']==$c['id']?'selected':'' ?>><?= ij_e($c['name']) ?></option><?php endforeach; ?></select></label></div>
 <label>Título<input name="title" value="<?= ij_e($p['title']) ?>" maxlength="240" required></label>
 <details><summary>Enlace de la publicación</summary><label>Slug<input name="slug" value="<?= ij_e($slugValue) ?>" maxlength="180" placeholder="Se genera automáticamente desde el título"><span class="help">Por ejemplo: biglieri-presento-sus-propuestas. Sin espacios ni tildes. Al editar el título se conserva el enlace. Si cambiás el slug, el enlace anterior redirige al nuevo.</span></label></details>
 <label>Bajada<textarea name="summary" rows="3" maxlength="1000"><?= ij_e($p['summary']) ?></textarea></label>

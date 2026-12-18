@@ -284,7 +284,7 @@
 
                 <div class="section-header">
                     <div>
-                        <div class="section-kicker">Explicadores</div>
+
                         <h2 class="section-title">En contexto</h2>
                     </div>
                 </div>
@@ -340,6 +340,7 @@
 
 
         <?php endif; ?>
+        <?php require __DIR__ . '/includes/debate-home.php'; ?>
         <?php require __DIR__ . '/includes/agenda-home.php'; ?>
 
     </main>

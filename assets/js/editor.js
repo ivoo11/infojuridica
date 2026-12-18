@@ -13,6 +13,8 @@
   function updatePublicationType() {
     const opinion = type?.value === 'opinion';
     const interview = type?.value === 'interview';
+    const debateHelp = document.getElementById('debateCategoryHelp');
+    if (debateHelp) debateHelp.hidden = type?.value !== 'debate';
     const personLabel = document.getElementById('publicationPersonLabel');
     if (personLabel) personLabel.textContent = interview ? 'Persona entrevistada' : 'Autor';
     const defaultPerson = form.querySelector('[name="author_id"] option[value=""]');
