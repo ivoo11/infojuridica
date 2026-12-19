@@ -67,12 +67,10 @@ function ij_mail_queue_campaign(int $editionId): int {
     }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 function ij_mail_daily_limit(): int {return max(1,min(90,(int)(ij_mail_config()['daily_limit'] ?? 90)));}
-function ij_mail_minute_limit(): int {return max(1,min(10,(int)(ij_mail_config()['minute_limit'] ?? 5)));}
 function ij_mail_quota(): array {
     ij_mail_ready();$db=ij_db();
-    $minute=$db->query('SELECT COUNT(*) used,UNIX_TIMESTAMP(MIN(reserved_at))+60 ready_at FROM newsletter_mail_jobs WHERE reserved_at > DATE_SUB(UTC_TIMESTAMP(),INTERVAL 60 SECOND)')->fetch();
     $daily=(int)$db->query('SELECT COUNT(*) FROM newsletter_mail_jobs WHERE reserved_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 24 HOUR)')->fetchColumn();
-    return ['daily_remaining'=>max(0,ij_mail_daily_limit()-$daily),'minute_remaining'=>max(0,ij_mail_minute_limit()-(int)$minute['used']),'retry_after'=>max(1,(int)($minute['ready_at'] ?? 0)-time()+1)];
+    return ['daily_remaining'=>max(0,ij_mail_daily_limit()-$daily),'minute_remaining'=>PHP_INT_MAX,'retry_after'=>0];
 }
 function ij_mail_campaign_status(int $campaign): array {
     $s=ij_db()->prepare('SELECT status,COUNT(*) total FROM newsletter_mail_jobs WHERE campaign_id=? GROUP BY status');$s->execute([$campaign]);
@@ -87,7 +85,6 @@ function ij_mail_process(?callable $transport=null,?int $jobId=null,?int $campai
         // Reserve before networking. A crash leaves processing for review, never an automatic duplicate.
         $limit=ij_mail_daily_limit();
         if ((int)$db->query('SELECT COUNT(*) FROM newsletter_mail_jobs WHERE reserved_at >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 24 HOUR)')->fetchColumn()>=$limit) return 'daily_limit';
-        if ((int)$db->query('SELECT COUNT(*) FROM newsletter_mail_jobs WHERE reserved_at > DATE_SUB(UTC_TIMESTAMP(),INTERVAL 60 SECOND)')->fetchColumn()>=ij_mail_minute_limit()) return 'minute_limit';
         $sql="SELECT * FROM newsletter_mail_jobs WHERE status='queued'";$args=[];
         if($jobId!==null){$sql.=' AND id=?';$args[]=$jobId;}
         if($campaignId!==null){$sql.=' AND campaign_id=?';$args[]=$campaignId;}
@@ -109,11 +106,26 @@ function ij_mail_process(?callable $transport=null,?int $jobId=null,?int $campai
     }finally{$s=$db->prepare('SELECT RELEASE_LOCK(?)');$s->execute([$lock]);}
 }
 
-function ij_mail_process_batch(?callable $transport=null): array {
-    $results=[];$started=microtime(true);
-    for($i=0;$i<ij_mail_minute_limit() && microtime(true)-$started<18;$i++) {
-        $result=ij_mail_process($transport);$results[]=$result;
-        if(!in_array($result,['sent','cancelled'],true))break;
+function ij_mail_process_batch(?callable $transport=null,?int $campaignId=null): array {
+    $results=[];$started=microtime(true);$connectionMailer=null;
+    // Reuse one mailer/SMTP connection, resetting all recipient-specific fields each time.
+    $send=function($mailer) use (&$connectionMailer,$transport): bool {
+        if($connectionMailer===null){$connectionMailer=$mailer;$connectionMailer->SMTPKeepAlive=true;}
+        else {
+            $connectionMailer->clearAllRecipients();$connectionMailer->clearCustomHeaders();
+            foreach($mailer->getToAddresses() as $address)$connectionMailer->addAddress($address[0],$address[1]);
+            foreach($mailer->getCustomHeaders() as $header)$connectionMailer->addCustomHeader($header[0],$header[1]);
+            $connectionMailer->Subject=$mailer->Subject;$connectionMailer->Body=$mailer->Body;$connectionMailer->AltBody=$mailer->AltBody;
+        }
+        return $transport ? $transport($connectionMailer)===true : $connectionMailer->send();
+    };
+    try {
+        while(microtime(true)-$started<18) {
+            $result=ij_mail_process($send,null,$campaignId);$results[]=$result;
+            if(!in_array($result,['sent','cancelled'],true))break;
+        }
+    }finally{
+        if($connectionMailer!==null)$connectionMailer->smtpClose();
     }
     return $results;
 }

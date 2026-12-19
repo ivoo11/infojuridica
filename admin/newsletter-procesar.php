@@ -9,5 +9,6 @@ require __DIR__.'/../app/mail.php';ij_mail_ready();
 $id=filter_var($_GET['id'] ?? 0,FILTER_VALIDATE_INT);$s=ij_db()->prepare('SELECT id FROM newsletter_campaigns WHERE edition_id=?');$s->execute([$id]);$campaign=$s->fetchColumn();
 if(!$campaign)ij_send_json(['message'=>'No existe una campaña preparada para esta edición.'],404);
 session_write_close();
-$result=$method==='POST'?ij_mail_process(null,null,(int)$campaign):'status';
+$result='status';
+if($method==='POST'){ignore_user_abort(true);$results=ij_mail_process_batch(null,(int)$campaign);$result=$results ? $results[array_key_last($results)] : 'empty';}
 ij_send_json(['result'=>$result]+ij_mail_campaign_status((int)$campaign));
