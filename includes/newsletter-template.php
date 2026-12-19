@@ -1,6 +1,14 @@
+<?php
+$newsletterDate=(new DateTimeImmutable($edition['send_date'] ?? ij_now(),new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('America/Argentina/Buenos_Aires'));
+$newsletterDays=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+$newsletterMonths=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+$newsletterDay=$newsletterDays[(int)$newsletterDate->format('w')];
+$newsletterFullDate=$newsletterDate->format('j').' de '.$newsletterMonths[(int)$newsletterDate->format('n')-1].' de '.$newsletterDate->format('Y');
+?>
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><?= ij_e($edition['subject']) ?></title><style>
 @media only screen and (max-width:420px){
+.newsletter-edition-name{font-size:24px!important}
 .newsletter-secondary h3{font-size:18px!important}
 .newsletter-thumb-cell{padding-left:12px!important}
 .newsletter-debate-copy,.newsletter-debate-image{display:block!important;width:100%!important;box-sizing:border-box!important}
@@ -12,10 +20,13 @@
 <body style="margin:0;background:#f2f2f2;color:#171717;font-family:Arial,Helvetica,sans-serif;">
 <?php if (empty($newsletterIsEmail)): ?><div style="padding:14px;text-align:center;font-size:13px;background:#fff;border-bottom:1px solid #ddd;">Vista previa · No se envió ningún correo · <a style="color:#711b2d;" href="/admin/newsletter-editar.php?id=<?= (int)$edition['id'] ?>">Volver a editar</a></div><?php endif; ?>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;"><tr><td style="padding:28px 24px 20px;border-bottom:2px solid #711b2d;">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#fff;"><tr><td style="padding:30px 24px 24px;border-bottom:2px solid #8c1832;">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
-<tr><td align="center" style="text-align:center;padding-bottom:24px;"><a href="https://infojuridica.com.ar/" style="text-decoration:none;color:#171717;"><img src="https://infojuridica.com.ar/assets/img/logo-infojuridica.png" width="240" alt="INFO JURÍDICA" style="display:block;width:240px;max-width:100%;height:auto;margin:0 auto;border:0;"></a></td></tr>
-<tr><td><table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="left" style="color:#777;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;">Newsletter</td><td align="right" style="text-align:right;color:#777;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;"><?= ij_date($edition['send_date'] ?? ij_now()) ?></td></tr></table></td></tr>
+<tr><td align="center" style="text-align:center;padding-bottom:28px;"><a href="https://infojuridica.com.ar/" style="text-decoration:none;color:#171717;"><img src="https://infojuridica.com.ar/assets/img/logo-infojuridica.png" width="240" alt="INFO JURÍDICA" style="display:block;width:240px;max-width:100%;height:auto;margin:0 auto;border:0;"></a></td></tr>
+<tr><td><table class="newsletter-edition-heading" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;"><tr>
+<td width="50%" align="left" valign="middle" style="width:50%;vertical-align:middle;"><span class="newsletter-edition-name" style="color:#8c1832;font-family:Georgia,serif;font-size:30px;line-height:1.15;">Newsletter</span></td>
+<td width="50%" align="right" valign="middle" style="width:50%;text-align:right;vertical-align:middle;"><span style="display:block;color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.5;font-weight:600;letter-spacing:1px;text-transform:uppercase;"><?= ij_e($newsletterDay) ?></span><span style="display:block;margin-top:3px;color:#666;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;"><?= ij_e($newsletterFullDate) ?></span></td>
+</tr></table></td></tr>
 </table></td></tr>
 <?php if ($edition['introduction']!==''): ?><tr><td style="padding:24px 24px 0;font-size:16px;line-height:1.6;"><?= nl2br(ij_e($edition['introduction'])) ?></td></tr><?php endif; ?>
 <?php if (count($posts)!==count($edition['ids'])): ?><tr><td style="padding:24px;color:#711b2d;">Una noticia seleccionada ya no está disponible. Volvé al editor para reemplazarla.</td></tr><?php endif; ?>
