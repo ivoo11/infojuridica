@@ -6,4 +6,5 @@ if (!$edition) { http_response_code(404);exit('La edición no existe.'); }
 $posts=ij_newsletter_posts($edition);
 $events=$edition['include_agenda'] ? array_slice(ij_upcoming_events(),0,3) : [];
 $debate=ij_newsletter_debate($edition,$posts);
+$newsletterValues=ij_newsletter_values_block($edition);
 require __DIR__.'/../includes/newsletter-template.php';

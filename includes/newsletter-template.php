@@ -2,8 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><?= ij_e($edition['subject']) ?></title><style>
 @media only screen and (max-width:420px){
 .newsletter-secondary h3{font-size:18px!important}
-.newsletter-thumb-cell{width:100px!important;padding-left:12px!important}
-.newsletter-thumb{width:88px!important}
+.newsletter-thumb-cell{padding-left:12px!important}
 .newsletter-debate-copy,.newsletter-debate-image{display:block!important;width:100%!important;box-sizing:border-box!important}
 .newsletter-debate-image img{width:100%!important;height:auto!important}
 }
@@ -30,15 +29,15 @@
 <?php else: ?>
 <?php if($index===1): ?><tr><td style="padding:26px 24px 0;"><h2 style="font-family:Georgia,serif;font-size:23px;line-height:1.2;font-weight:normal;margin:0;">Más noticias</h2></td></tr><?php endif; ?>
 <tr><td style="padding:24px;border-bottom:1px solid #dedede;">
-<table class="newsletter-secondary" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
-<td valign="top" style="vertical-align:top;">
+<table class="newsletter-secondary" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;"><tr>
+<td valign="top" width="<?= $hasImage ? '60%' : '100%' ?>" style="vertical-align:top;width:<?= $hasImage ? '60%' : '100%' ?>;">
 <a href="<?= ij_e($url) ?>" style="display:block;padding-bottom:8px;color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.4;letter-spacing:1px;text-decoration:none;"><?= ij_e($post['categoria']) ?></a>
 <h3 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.25;margin:0;font-weight:600;"><a href="<?= ij_e($url) ?>" style="display:block;padding-bottom:10px;color:#171717;text-decoration:none;"><?= ij_e($post['title']) ?></a></h3>
-<?php if($post['summary']!==''): ?><p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;margin:0;"><a data-newsletter-summary href="<?= ij_e($url) ?>" style="display:block;padding-bottom:12px;color:#555;text-decoration:none;"><?= ij_e($post['summary']) ?></a></p><?php endif; ?>
-<a href="<?= ij_e($url) ?>" style="display:block;color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;text-decoration:underline;">Leer noticia</a>
 </td>
-<?php if($hasImage): ?><td class="newsletter-thumb-cell" valign="top" width="128" style="width:128px;padding-left:16px;vertical-align:top;"><a href="<?= ij_e($url) ?>" style="display:block;text-decoration:none;"><img class="newsletter-thumb" src="<?= ij_e(ij_newsletter_url($post['image'])) ?>" alt="<?= ij_e($post['image_alt']) ?>" width="112" style="display:block;width:112px;max-width:100%;height:auto;border:0;"></a></td><?php endif; ?>
-</tr></table>
+<?php if($hasImage): ?><td class="newsletter-thumb-cell" valign="top" width="40%" style="width:40%;padding-left:16px;vertical-align:top;"><a href="<?= ij_e($url) ?>" style="display:block;text-decoration:none;"><img class="newsletter-thumb" src="<?= ij_e(ij_newsletter_url($post['image'])) ?>" alt="<?= ij_e($post['image_alt']) ?>" width="208" style="display:block;width:100%;max-width:100%;height:auto;border:0;"></a></td><?php endif; ?>
+</tr><tr><td colspan="<?= $hasImage ? 2 : 1 ?>" style="padding-top:2px;"><?php if($post['summary']!==''): ?><p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;margin:12px 0 0;"><a data-newsletter-summary href="<?= ij_e($url) ?>" style="display:block;padding-bottom:12px;color:#555;text-decoration:none;"><?= ij_e($post['summary']) ?></a></p><?php endif; ?>
+<a href="<?= ij_e($url) ?>" style="display:block;color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;text-decoration:underline;">Leer noticia</a>
+</td></tr></table>
 </td></tr>
 <?php endif; ?>
 <?php endforeach; ?>
@@ -55,6 +54,16 @@
 </tr></table></td></tr>
 <?php endif; ?>
 <?php if ($events): ?><tr><td style="padding:24px;"><h2 style="font-family:Georgia,serif;font-size:24px;font-weight:normal;margin:0 0 18px;">Próximas actividades</h2><?php foreach ($events as $event): ?><p style="margin:0 0 18px;font-size:14px;line-height:1.5;"><a style="color:#711b2d;" href="<?= ij_e(ij_newsletter_url('/agenda/actividad.php?id='.(int)$event['id'])) ?>"><?= ij_e($event['title']) ?></a><br><span style="color:#666;"><?= ij_e($event['newsletter_dates'] ?? ij_event_card_schedule(ij_event_days($event))['dates']) ?></span></p><?php endforeach; ?></td></tr><?php endif; ?>
+<?php if(!empty($newsletterValues)): ?>
+<tr><td style="padding:28px 24px;border-top:1px solid #dedede;">
+<h2 style="font-family:Georgia,serif;font-size:24px;line-height:1.2;font-weight:normal;margin:0 0 18px;color:#171717;">Valores profesionales</h2>
+<table class="newsletter-values" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;border-top:3px solid #8c1832;">
+<?php foreach(array_chunk($newsletterValues,2) as $pair): ?><tr><?php foreach($pair as $value): ?><td width="50%" valign="top" style="width:50%;vertical-align:top;padding:12px 10px;border-bottom:1px solid #dedede;overflow-wrap:anywhere;">
+<p style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.45;margin:0 0 5px;color:#666;"><?= ij_e($value['name']) ?></p>
+<strong style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.4;font-weight:600;color:#8c1832;"><?= ij_e(ij_professional_money($value['amount'])) ?></strong>
+</td><?php endforeach; ?><?php if(count($pair)===1): ?><td width="50%" style="width:50%;border-bottom:1px solid #dedede;"></td><?php endif; ?></tr><?php endforeach; ?>
+</table></td></tr>
+<?php endif; ?>
 <tr><td align="center" bgcolor="#171717" style="padding:22px 24px;background:#171717;text-align:center;">
 <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:0 auto;"><tr><td align="center"><a href="https://www.instagram.com/infojuridicaarg/" title="Instagram · @infojuridicaarg" aria-label="Instagram de INFO JURÍDICA: @infojuridicaarg" style="display:inline-block;padding:8px;text-decoration:none;color:#fff;"><img src="https://infojuridica.com.ar/assets/img/instagram-white.png" width="28" height="28" alt="Instagram" style="display:block;width:28px;height:28px;border:0;"></a></td></tr></table>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:16px;border-top:1px solid #3c3c3c;"><tr>

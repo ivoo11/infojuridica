@@ -1,13 +1,14 @@
 <?php
 require_once __DIR__.'/content.php';
 require_once __DIR__.'/events.php';
+require_once __DIR__.'/professional-values.php';
 function ij_newsletters_ready(): void {
     static $ready=false;
     if (!$ready) { ij_db()->exec(file_get_contents(__DIR__.'/../database/newsletters.sql'));ij_db()->exec(file_get_contents(__DIR__.'/../database/newsletter-options.sql')); $ready=true; }
 }
 function ij_newsletter(int $id): ?array {
     ij_newsletters_ready();
-    $s=ij_db()->prepare('SELECT n.*, COALESCE(o.include_debate,1) include_debate FROM newsletters n LEFT JOIN newsletter_options o ON o.edition_id=n.id WHERE n.id=?'); $s->execute([$id]);
+    $s=ij_db()->prepare('SELECT n.*, COALESCE(o.include_debate,1) include_debate, COALESCE(v.include_values,1) include_values FROM newsletters n LEFT JOIN newsletter_options o ON o.edition_id=n.id LEFT JOIN newsletter_values_options v ON v.edition_id=n.id WHERE n.id=?'); $s->execute([$id]);
     $row=$s->fetch();
     if (!$row) return null;
     $row['ids']=json_decode($row['post_ids'],true,512,JSON_THROW_ON_ERROR);
@@ -30,7 +31,7 @@ function ij_newsletter_values(array $input, array $available): array {
         $chosen[]=$id;
     }
     if (!$chosen || empty($ids[0]) || $ids[0]==='0') throw new InvalidArgumentException('Elegí la noticia principal.');
-    return ['subject'=>$subject,'introduction'=>$intro,'ids'=>$chosen,'include_agenda'=>isset($input['include_agenda']) ? 1 : 0,'include_debate'=>isset($input['include_debate']) ? 1 : 0];
+    return ['subject'=>$subject,'introduction'=>$intro,'ids'=>$chosen,'include_agenda'=>isset($input['include_agenda']) ? 1 : 0,'include_debate'=>isset($input['include_debate']) ? 1 : 0,'include_values'=>isset($input['include_values']) ? 1 : 0];
 }
 function ij_newsletter_posts(array $edition): array {
     $posts=[];
@@ -46,9 +47,15 @@ function ij_newsletter_debate(array $edition,array $selected): ?array {
     foreach($news as $post)if((int)$post['id']===$id)return $post;
     return null;
 }
+function ij_newsletter_values_block(array $edition): array {
+    if(empty($edition['include_values']))return [];
+    return array_map(fn($item)=>['name'=>$item['name'],'amount'=>$item['amount']],ij_professional_visible(ij_professional_values()));
+}
 function ij_newsletter_save_options(int $editionId,array $values): void {
     $s=ij_db()->prepare('INSERT INTO newsletter_options(edition_id,include_debate) VALUES(?,?) ON DUPLICATE KEY UPDATE include_debate=VALUES(include_debate)');
     $s->execute([$editionId,!empty($values['include_debate']) ? 1 : 0]);
+    $s=ij_db()->prepare('INSERT INTO newsletter_values_options(edition_id,include_values) VALUES(?,?) ON DUPLICATE KEY UPDATE include_values=VALUES(include_values)');
+    $s->execute([$editionId,!empty($values['include_values']) ? 1 : 0]);
 }
 function ij_newsletter_url(string $path): string {
     if (preg_match('~^https?://~i',$path)) return $path;
@@ -64,6 +71,7 @@ function ij_newsletter_email(int $editionId,int $subscriberId): array {
     if (!$posts || count($posts)!==count($edition['ids'])) throw new InvalidArgumentException('Revisá las publicaciones de la edición antes de enviar.');
     $events=$edition['include_agenda'] ? array_slice(ij_upcoming_events(),0,3) : [];
     $debate=ij_newsletter_debate($edition,$posts);
+    $newsletterValues=ij_newsletter_values_block($edition);
     $unsubscribeUrl=ij_subscription_unsubscribe_url($subscriberId);
     $newsletterIsEmail=true;
     ob_start();

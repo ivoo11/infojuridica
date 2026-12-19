@@ -4,7 +4,7 @@ require __DIR__.'/../app/newsletter.php'; ij_newsletters_ready();
 $id=(int)($_GET['id'] ?? 0); $edition=$id ? ij_newsletter($id) : null;
 if ($id && !$edition) { http_response_code(404);exit('La edición no existe.'); }
 $available=ij_posts('news');
-$values=$edition ?: ['subject'=>'Las últimas noticias de INFO JURÍDICA','introduction'=>'','ids'=>array_column(array_slice(ij_home_news_eligible($available),0,6),'id'),'include_agenda'=>1,'include_debate'=>1];
+$values=$edition ?: ['subject'=>'Las últimas noticias de INFO JURÍDICA','introduction'=>'','ids'=>array_column(array_slice(ij_home_news_eligible($available),0,6),'id'),'include_agenda'=>1,'include_debate'=>1,'include_values'=>1];
 $error='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     ij_check_csrf();
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         header('Location: '.($action==='preview' ? '/admin/newsletter-preview.php?id='.$id : '/admin/newsletter.php?guardado=1'));exit;
     } catch (InvalidArgumentException $e) {
         $error=$e->getMessage();
-        $values=['subject'=>ij_field('subject'),'introduction'=>ij_field('introduction'),'ids'=>array_slice(is_array($_POST['posts'] ?? null) ? $_POST['posts'] : [],0,6),'include_agenda'=>isset($_POST['include_agenda']),'include_debate'=>isset($_POST['include_debate'])];
+        $values=['subject'=>ij_field('subject'),'introduction'=>ij_field('introduction'),'ids'=>array_slice(is_array($_POST['posts'] ?? null) ? $_POST['posts'] : [],0,6),'include_agenda'=>isset($_POST['include_agenda']),'include_debate'=>isset($_POST['include_debate']),'include_values'=>isset($_POST['include_values'])];
     }
 }
 $pageTitle=$id ? 'Editar newsletter' : 'Nueva edición'; require __DIR__.'/_head.php';
@@ -40,6 +40,7 @@ $pageTitle=$id ? 'Editar newsletter' : 'Nueva edición'; require __DIR__.'/_head
 </select></label><?php endfor; ?></fieldset>
 <label class="check"><input type="checkbox" name="include_agenda" value="1" <?= $values['include_agenda'] ? 'checked' : '' ?>>Incluir próximas actividades</label><p class="help">Hasta tres actividades. Si no hay ninguna próxima, ese bloque no aparece.</p>
 <label class="check"><input type="checkbox" name="include_debate" value="1" <?= !empty($values['include_debate']) ? 'checked' : '' ?>>Incluir El Debate</label><p class="help">El último Debate publicado, en su bloque oscuro. Si ya está entre las noticias seleccionadas, no se repite. Si no hay Debates publicados, el bloque no aparece.</p>
+<label class="check"><input type="checkbox" name="include_values" value="1" <?= !empty($values['include_values']) ? 'checked' : '' ?>>Incluir valores profesionales</label><p class="help">Todos los valores visibles de la barra del portal, en un bloque compacto al final. Los importes se guardan al confirmar el envío.</p>
 <div class="publish-actions"><button class="primary" name="action" value="save">Guardar borrador</button><button name="action" value="preview" formtarget="_blank">Guardar y ver preview</button></div>
 <p class="help">La preview se abre en otra pestaña y guarda esta edición. Ninguna de estas acciones envía correos.</p>
 <div class="editor-secondary-actions"><a class="button" id="cancelNewsletter" href="/admin/newsletter.php">Cancelar cambios</a></div>
