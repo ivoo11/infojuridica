@@ -52,3 +52,6 @@ Las bajas existentes se mantienen: enlace personal + confirmación sin sesión, 
 ## Activación y pruebas
 
 Las pruebas locales usan exclusivamente una base temporal y un transporte simulado: se verifica MIME, TLS configurado, estados de cola, límite diario, envío consecutivo, snapshot, exclusión de bajas y duplicados. No se han enviado correos reales ni probado todavía las credenciales del servidor. Los datos del responsable y el contacto de privacidad siguen pendientes de completar; el texto de aceptación no sustituye esa información.
+
+## Diseño de la edición
+La noticia principal usa una imagen grande; las secundarias tienen miniaturas laterales con menor jerarquía. Imagen, título, bajada y enlaces mantienen destinos clickeables individuales compatibles con correo. «Incluir El Debate» agrega el último Debate publicado como bloque oscuro antes de Agenda; no se duplica si ya está elegido entre las noticias. Sin Debate publicado o con la opción desactivada, se omite. Al confirmar se congela también el Debate con su título, bajada e imagen. Las campañas anteriores sin ese dato no incorporan novedades durante su envío. Se usan tablas y estilos en línea; los lectores sin consultas de pantalla conservan el bloque de Debate horizontal. No se garantiza idéntica representación entre todos los lectores de correo.

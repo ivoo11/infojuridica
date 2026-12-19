@@ -35,10 +35,10 @@ function ij_mail_snapshot(int $editionId): array {
     $events=$edition['include_agenda'] ? array_slice(ij_upcoming_events(),0,3) : [];
     foreach ($events as &$event) $event['newsletter_dates']=ij_event_card_schedule(ij_event_days($event))['dates'];
     unset($event);
-    return ['edition'=>$edition,'posts'=>$posts,'events'=>$events];
+    return ['edition'=>$edition,'posts'=>$posts,'events'=>$events,'debate'=>ij_newsletter_debate($edition,$posts)];
 }
 function ij_mail_render(array $snapshot,?int $subscriberId=null): array {
-    $edition=$snapshot['edition'];$posts=$snapshot['posts'];$events=$snapshot['events'];$newsletterIsEmail=true;
+    $edition=$snapshot['edition'];$posts=$snapshot['posts'];$events=$snapshot['events'];$debate=$snapshot['debate'] ?? null;$newsletterIsEmail=true;
     $unsubscribeUrl=$subscriberId ? ij_subscription_unsubscribe_url($subscriberId) : '';
     ob_start();
     try {require __DIR__.'/../includes/newsletter-template.php';$html=ob_get_clean();}catch(Throwable $e){ob_end_clean();throw $e;}
