@@ -12,7 +12,7 @@ require __DIR__ . '/header.php';
 
 ?>
 <main class="container listing-page">
-    <header class="listing-heading<?= !empty($listingIsCategory) ? ' listing-heading-category' : '' ?>"><h1><?= htmlspecialchars($listingTitle, ENT_QUOTES, 'UTF-8') ?></h1><?php if (empty($listingIsCategory)): ?><p><?= htmlspecialchars($listingDescription, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?><?php if (!ij_live()): ?><p>Vista de demostración · Contenido de la maqueta</p><?php endif; ?></header>
+    <header class="listing-heading<?= !empty($listingIsSearch) ? ' listing-heading-search' : '' ?><?= !empty($listingIsCategory) ? ' listing-heading-category' : '' ?>"><h1><?= htmlspecialchars($listingTitle, ENT_QUOTES, 'UTF-8') ?></h1><?php if (empty($listingIsCategory)): ?><p><?= htmlspecialchars($listingDescription, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?><?php if (!ij_live()): ?><p>Vista de demostración · Contenido de la maqueta</p><?php endif; ?></header>
     <div class="news-grid">
         <?php foreach ($listingSlice as $item): ?>
         <?php require __DIR__ . '/post-card.php'; ?>

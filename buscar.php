@@ -10,7 +10,10 @@ unset($item);
 function normalizeSearch(string $value): string { return strtr(mb_strtolower($value), ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u']); }
 $listingItems = array_values(array_filter(array_merge($allArticles, $opinions), fn($item) => $searchTerm === '' || str_contains(normalizeSearch($item['titulo'] . ' ' . $item['bajada'] . ' ' . $item['categoria'] . ' ' . ($item['body'] ?? '')), normalizeSearch($searchTerm))));
 $seoNoIndex=true;header('X-Robots-Tag: noindex, follow');
+$listingIsSearch = true;
+$searchCount = count($listingItems);
+$searchCountLabel = number_format($searchCount, 0, ',', '.') . ($searchCount === 1 ? ' resultado' : ' resultados');
 $listingTitle = 'Resultados de búsqueda';
-$listingDescription = $searchTerm === '' ? (ij_live() ? 'Todas las publicaciones.' : 'Todas las publicaciones de demostración.') : 'Resultados para: ' . $searchTerm;
+$listingDescription = $searchTerm === '' ? 'Todas las publicaciones · ' . $searchCountLabel : $searchCountLabel . ' para: ' . $searchTerm;
 $listingBase = '/buscar/?q=' . rawurlencode($searchTerm);
 require __DIR__ . '/includes/listing.php';
