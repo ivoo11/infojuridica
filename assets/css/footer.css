@@ -1,3 +1,7 @@
+footer{padding:40px 0 36px}
+footer .footer-grid{max-width:1040px;margin:0 auto;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:48px;padding-bottom:0}
+footer .footer-description{margin-top:16px}
+@media(max-width:900px){footer .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 .footer-brand .footer-logo{display:block;width:120px;max-width:100%;height:auto;filter:brightness(0) invert(1)}
 .footer-instagram{display:flex;align-items:center;gap:9px;margin-top:18px;width:fit-content;min-height:44px;font-size:13px}
 .footer-instagram svg{flex-shrink:0}
@@ -5,7 +9,7 @@
 
 @media(max-width:720px){
  footer{padding:32px 0 22px}
- footer .footer-grid{gap:22px 24px;padding-bottom:22px}
+ footer .footer-grid{gap:22px 24px;padding-bottom:0}
  footer .footer-description{margin:12px 0 0;max-width:300px;line-height:1.5}
  .footer-community{display:contents}
  footer .footer-column strong{margin-bottom:12px}
