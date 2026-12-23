@@ -1,0 +1,16 @@
+<?php
+if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
+require_once __DIR__.'/../app/analytics.php';
+function analytics_check(bool $ok,string $message): void {if(!$ok)throw new RuntimeException($message);}
+$base=['HTTP_HOST'=>'infojuridica.com.ar','HTTPS'=>'on','REQUEST_METHOD'=>'GET','REQUEST_URI'=>'/'];
+$article=['post'=>['id'=>42,'status'=>'published','title'=>'No transmitir nombre@example.invalid DNI 12345678']];
+foreach(['/', '/noticias/', '/justicia/', '/profesion/', '/colegiatura/', '/universidades/', '/opinion/', '/agenda/', '/noticias/?pagina=2'] as $uri){$page=ij_analytics_page(array_replace($base,['REQUEST_URI'=>$uri]));analytics_check($page!==null && !str_contains($page['path'],'?'),'Public route '.$uri);}
+foreach(['/padron/','/padron/resultados.php','/padron/?dni=12345678','/padron%2f','/buscar/','/buscar/?q=persona@example.invalid','/newsletter.php','/newsletter-baja.php?token=secreto','/admin/','/admin/newsletter-preview.php?id=11','/privacidad/','/desconocida/','/?email=persona@example.invalid','/?utm_campaign=12345678','/?preview=1','/?pagina[]=2'] as $uri)analytics_check(ij_analytics_page(array_replace($base,['REQUEST_URI'=>$uri]))===null,'Sensitive route '.$uri);
+foreach([['HTTP_HOST'=>'localhost'],['HTTP_HOST'=>'staging.infojuridica.com.ar'],['HTTP_HOST'=>'infojuridica.com.ar:8080'],['HTTPS'=>'off'],['REQUEST_METHOD'=>'POST']] as $patch)analytics_check(ij_analytics_page(array_replace($base,$patch))===null,'Environment exclusion');
+analytics_check(ij_analytics_page($base,['preview'=>true])===null,'Preview');analytics_check(ij_analytics_page($base,['unlisted'=>true])===null,'Unlisted');
+$page=ij_analytics_page(array_replace($base,['REQUEST_URI'=>'/noticias/nota-sobre-12345678']),$article);analytics_check($page===['path'=>'/noticias/articulo-42','title'=>'Noticia #42'],'Only internal article ID');
+analytics_check(ij_analytics_page(array_replace($base,['REQUEST_URI'=>'/noticias/nota?correo=persona@example.invalid']),$article)===null,'No article query');
+analytics_check(ij_analytics_page(array_replace($base,['REQUEST_URI'=>'/noticias/nota']),['post'=>['id'=>42,'status'=>'draft']])===null,'Draft');
+$event=['event'=>['id'=>7,'status'=>'published']];analytics_check(ij_analytics_page(array_replace($base,['REQUEST_URI'=>'/agenda/actividad.php?id=7']),$event)['path']==='/agenda/actividad-7','Public event ID');analytics_check(ij_analytics_page(array_replace($base,['REQUEST_URI'=>'/agenda/actividad.php?id=7&email=persona@example.invalid']),$event)===null,'Event extra query');
+$c=ij_analytics_config();analytics_check(!ij_analytics_enabled(array_replace($c,['enabled'=>false])),'Kill switch');analytics_check(!ij_analytics_enabled(array_replace($c,['enabled'=>true,'google_settings_verified'=>false])),'Remote review gate');analytics_check(!ij_analytics_enabled(array_replace($c,['enabled'=>true,'google_settings_verified'=>true,'privacy_reviewed'=>false])),'Privacy gate');analytics_check(ij_analytics_enabled(array_replace($c,['enabled'=>true,'google_settings_verified'=>true,'privacy_reviewed'=>true])),'Verified config enables consent, not automatic collection');
+echo "OK: public route allowlist, sensitive URLs, padron, forms, previews, environments, internal IDs and activation gates. No database or network used.\n";

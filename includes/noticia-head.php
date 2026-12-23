@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/assets/css/navigation.css?v=<?= filemtime(__DIR__ . '/../assets/css/navigation.css') ?>">
 <link rel="stylesheet" href="/assets/css/noticia.css?v=<?= filemtime(__DIR__ . '/../assets/css/noticia.css') ?>">
 <?php if(!empty($isInterview)):?><link rel="stylesheet" href="/assets/css/interview-photos.css?v=<?= filemtime(__DIR__.'/../assets/css/interview-photos.css') ?>"><?php endif;?>
+<?php require __DIR__ . '/analytics.php'; ?>
 </head>
 
 <body>

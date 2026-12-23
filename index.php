@@ -28,6 +28,7 @@
 
 <link rel="stylesheet" href="/assets/css/navigation.css?v=<?= filemtime(__DIR__ . '/assets/css/navigation.css') ?>">
 <link rel="stylesheet" href="/assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
+<?php require __DIR__ . '/includes/analytics.php'; ?>
 </head>
 
 <body>

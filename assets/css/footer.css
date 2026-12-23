@@ -17,3 +17,5 @@ footer .footer-description{margin-top:16px}
  footer .footer-instagram{grid-column:1/-1;margin:0;justify-self:start}
  footer .footer-bottom{padding-top:18px}
 }
+
+.footer-privacy{display:inline-block;margin-top:12px;font-size:12px;line-height:1.5;color:#bbb;text-decoration:underline;text-underline-offset:3px}

@@ -29,6 +29,7 @@
 <?php if(ij_live() && empty($isPreview) && empty($seoNoIndex) && !empty($seoCanonical)):?><link rel="canonical" href="<?= ij_e(ij_seo_url($seoCanonical)) ?>"><?php endif;?>
 <link rel="stylesheet" href="/assets/css/navigation.css?v=<?= filemtime(__DIR__ . '/../assets/css/navigation.css') ?>">
 <link rel="stylesheet" href="/assets/css/pages.css?v=<?= filemtime(__DIR__ . '/../assets/css/pages.css') ?>">
+<?php require __DIR__ . '/analytics.php'; ?>
 </head>
 
 <body>

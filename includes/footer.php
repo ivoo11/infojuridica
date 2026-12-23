@@ -1,4 +1,4 @@
-<?php require __DIR__.'/newsletter-signup.php'; ?>
+<?php require __DIR__.'/newsletter-signup.php'; require_once __DIR__.'/../app/analytics.php'; $footerPrivacy=ij_analytics_policy_ready(ij_analytics_config()); ?>
 <link rel="stylesheet" href="/assets/css/footer.css?v=<?= filemtime(__DIR__.'/../assets/css/footer.css') ?>">
 <footer>
     <div class="container">
@@ -6,6 +6,7 @@
             <div class="footer-brand-block">
                 <a class="footer-brand" href="/" aria-label="INFO JURÍDICA — Inicio"><img class="footer-logo" src="/assets/img/logo-infojuridica.png" width="830" height="260" alt="INFO JURÍDICA"></a>
                 <p class="footer-description">Todo lo que pasa en la abogacía argentina</p>
+                <?php if($footerPrivacy): ?><a class="footer-privacy" href="/privacidad/#preferencias">Privacidad y cookies</a><?php endif; ?>
             </div>
             <nav class="footer-column" aria-label="Secciones del portal">
                 <strong>Secciones</strong>
