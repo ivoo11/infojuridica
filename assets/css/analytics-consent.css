@@ -2,7 +2,7 @@
 .ij-analytics-consent[hidden]{display:none}
 .ij-analytics-consent p{flex:1;min-width:0;margin:0}
 .ij-analytics-consent strong{display:block;margin-bottom:2px;font-weight:600}
-.ij-analytics-consent a{color:#fff;text-decoration:underline}
+.ij-analytics-consent a{color:inherit;text-decoration:underline;text-decoration-color:#ffffff80;text-underline-offset:2px;font-weight:400}
 .ij-analytics-consent>div{display:flex;gap:6px;flex-shrink:0}
 .ij-analytics-consent button{min-height:44px;padding:7px 10px;border:1px solid #fff;background:transparent;color:#fff;font:600 12px/1.4 var(--sans,Arial,sans-serif);cursor:pointer}
 .ij-analytics-consent :focus-visible{outline:2px solid #fff;outline-offset:3px}
