@@ -6,7 +6,7 @@ return [
     'privacy_reviewed'=>true,
     'measurement_id'=>'G-G7LEBNWNLS',
     'policy_version'=>'ga4-v1',
-    'controller'=>'Ivan Montano',
+    'controller'=>'INFO JURÍDICA',
     'address'=>'Av. Pte. Julio A. Roca 620',
     'privacy_email'=>'contacto@infojuridica.com.ar',
 ];
