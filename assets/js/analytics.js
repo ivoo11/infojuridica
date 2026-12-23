@@ -61,7 +61,7 @@
   panel.className = 'ij-analytics-consent';
   panel.setAttribute('aria-label', 'Preferencias de privacidad');
   panel.hidden = true;
-  panel.innerHTML = '<p><strong>Estadísticas opcionales</strong>Usamos cookies de Google Analytics solo si aceptás. Podés rechazar o cambiar tu elección en <a href="/privacidad/#preferencias">Privacidad y cookies</a>.</p><div><button type="button" data-choice="rejected">Rechazar</button><button type="button" data-choice="accepted">Aceptar</button></div>';
+  panel.innerHTML = '<p>Usamos cookies para medir visitas. <a href="/privacidad/#preferencias">Privacidad</a></p><div><button type="button" data-choice="rejected">Rechazar</button><button type="button" data-choice="accepted">Aceptar</button></div>';
   document.body.append(panel);
   panel.addEventListener('click', event => {
     const button = event.target.closest('button[data-choice]');
