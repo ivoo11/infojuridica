@@ -61,7 +61,7 @@
   panel.className = 'ij-analytics-consent';
   panel.setAttribute('aria-label', 'Preferencias de privacidad');
   panel.hidden = true;
-  panel.innerHTML = '<p><strong>Estadísticas opcionales</strong>Solo si aceptás, usamos Google Analytics para medir visitas, con cookies y datos técnicos que Google puede tratar en Estados Unidos y otros países. Podés rechazar sin afectar el uso del sitio o cambiar tu decisión en <a href="/privacidad/#preferencias">Privacidad y cookies</a>.</p><div><button type="button" data-choice="rejected">Rechazar estadísticas</button><button type="button" data-choice="accepted">Aceptar estadísticas</button></div>';
+  panel.innerHTML = '<p><strong>Estadísticas opcionales</strong>Con tu permiso, usamos cookies de Google Analytics para medir visitas. Google puede tratar datos técnicos en EE. UU. y otros países. Rechazar no afecta la navegación. Más información y cambios en <a href="/privacidad/#preferencias">Privacidad y cookies</a>.</p><div><button type="button" data-choice="rejected">Rechazar</button><button type="button" data-choice="accepted">Aceptar</button></div>';
   document.body.append(panel);
   panel.addEventListener('click', event => {
     const button = event.target.closest('button[data-choice]');
