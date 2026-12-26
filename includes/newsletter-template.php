@@ -9,7 +9,9 @@ $newsletterFullDate=$newsletterDate->format('j').' de '.$newsletterMonths[(int)$
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><?= ij_e($edition['subject']) ?></title><style>
 @media only screen and (max-width:600px){
 .newsletter-edition-name{font-size:24px!important}
-.newsletter-secondary h3{font-size:18px!important}
+.newsletter-secondary-grid,.newsletter-secondary-grid>tbody,.newsletter-secondary-grid>tbody>tr{display:block!important;width:100%!important}
+.newsletter-secondary-card{display:block!important;width:100%!important;box-sizing:border-box!important}
+.newsletter-secondary-empty{display:none!important}
 .newsletter-secondary,.newsletter-secondary tbody,.newsletter-secondary tr{display:block!important;width:100%!important}
 .newsletter-secondary td{display:block!important;width:100%!important;box-sizing:border-box!important}
 .newsletter-thumb-cell{padding:0 0 16px!important}
@@ -45,17 +47,16 @@ $newsletterFullDate=$newsletterDate->format('j').' de '.$newsletterMonths[(int)$
 </td></tr>
 <?php else: ?>
 <?php if($index===1): ?><tr><td style="padding:26px 24px 0;"><h2 style="font-family:Georgia,serif;font-size:23px;line-height:1.2;font-weight:normal;margin:0;">Más noticias</h2></td></tr><?php endif; ?>
-<tr><td style="padding:24px;border-bottom:1px solid #dedede;">
-<table dir="rtl" class="newsletter-secondary" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;"><tr><?php if($hasImage): ?><td dir="ltr" class="newsletter-thumb-cell" valign="top" width="40%" style="width:40%;padding:0 0 0 16px;vertical-align:top;"><a href="<?= ij_e($url) ?>" style="display:block;text-decoration:none;"><img class="newsletter-thumb" src="<?= ij_e(ij_newsletter_url($post['image'])) ?>" alt="<?= ij_e($post['image_alt']) ?>" width="208" style="display:block;width:100%;max-width:100%;height:auto;border:0;"></a></td><?php endif; ?>
-
-<td dir="ltr" valign="top" width="<?= $hasImage ? '60%' : '100%' ?>" style="text-align:left;vertical-align:top;width:<?= $hasImage ? '60%' : '100%' ?>;">
+<?php if($index%2===1): ?><tr><td style="padding:16px 16px 0;"><table class="newsletter-secondary-grid" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;"><tr><?php endif; ?>
+<td class="newsletter-secondary-card" width="50%" valign="top" style="width:50%;vertical-align:top;padding:8px 8px 24px;">
+<table class="newsletter-secondary" role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td>
+<?php if($hasImage): ?><a href="<?= ij_e($url) ?>" style="display:block;padding-bottom:14px;text-decoration:none;"><img class="newsletter-thumb" src="<?= ij_e(ij_newsletter_url($post['image'])) ?>" alt="<?= ij_e($post['image_alt']) ?>" width="260" style="display:block;width:100%;height:auto;border:0;"></a><?php endif; ?>
 <a href="<?= ij_e($url) ?>" style="display:block;padding-bottom:8px;color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.4;letter-spacing:1px;text-decoration:none;"><?= ij_e($post['categoria']) ?></a>
-<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.25;margin:0;font-weight:600;"><a href="<?= ij_e($url) ?>" style="display:block;padding-bottom:10px;color:#171717;text-decoration:none;"><?= ij_e($post['title']) ?></a></h3>
-</td>
-</tr><tr><td dir="ltr" colspan="<?= $hasImage ? 2 : 1 ?>" style="padding-top:2px;text-align:left;"><?php if($post['summary']!==''): ?><p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;margin:12px 0 0;"><a data-newsletter-summary href="<?= ij_e($url) ?>" style="display:block;padding-bottom:12px;color:#555;text-decoration:none;"><?= ij_e($post['summary']) ?></a></p><?php endif; ?>
-<a href="<?= ij_e($url) ?>" style="display:block;color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;text-decoration:underline;">Leer noticia</a>
-</td></tr></table>
-</td></tr>
+<h3 style="font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.3;margin:0 0 10px;font-weight:600;"><a href="<?= ij_e($url) ?>" style="color:#171717;text-decoration:none;"><?= ij_e($post['title']) ?></a></h3>
+<?php if($post['summary']!==''): ?><p style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;margin:0 0 12px;"><a data-newsletter-summary href="<?= ij_e($url) ?>" style="color:#555;text-decoration:none;"><?= ij_e($post['summary']) ?></a></p><?php endif; ?>
+<a href="<?= ij_e($url) ?>" style="color:#8c1832;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;text-decoration:underline;">Leer noticia</a>
+</td></tr></table></td>
+<?php if($index%2===0 || $index===count($posts)-1): ?><?php if($index%2===1): ?><td class="newsletter-secondary-empty" width="50%" style="width:50%;"></td><?php endif; ?></tr></table></td></tr><?php endif; ?>
 <?php endif; ?>
 <?php endforeach; ?>
 <?php if(!empty($debate)): $debateUrl=ij_newsletter_url($debate['url']); ?>
