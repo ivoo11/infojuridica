@@ -38,7 +38,8 @@
     viewport.addEventListener('pointerleave', () => { hover = false; update(); });
     viewport.addEventListener('focusin', () => { focus = true; update(); });
     viewport.addEventListener('focusout', () => { focus = false; update(); });
-    viewport.addEventListener('pointerdown', event => { dragging = true;start = {x: event.clientX, y: event.clientY};update(); });
+    viewport.addEventListener('mousedown', event => { event.preventDefault(); });
+    viewport.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') return; dragging = true;start = {x: event.clientX, y: event.clientY};update(); });
     window.addEventListener('pointerup', event => {
         if (!dragging) return;
         dragging = false;focus = false;
