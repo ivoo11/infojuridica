@@ -39,15 +39,17 @@
     viewport.addEventListener('focusin', () => { focus = true; update(); });
     viewport.addEventListener('focusout', () => { focus = false; update(); });
     viewport.addEventListener('mousedown', event => { event.preventDefault(); });
-    viewport.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') return; dragging = true;start = {x: event.clientX, y: event.clientY};update(); });
+    viewport.addEventListener('pointerdown', event => { if (event.pointerType === 'mouse') { dragging = true; hover = false; update(); return; } dragging = true;start = {x: event.clientX, y: event.clientY};update(); });
     window.addEventListener('pointerup', event => {
         if (!dragging) return;
+        if (event.pointerType === 'mouse') { dragging = false; hover = false; start = null; update(); return; }
         dragging = false;focus = false;
         if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) manual = !manual;
         else manual = true;
         start = null;update();
     });
-    window.addEventListener('pointercancel', () => { if (dragging) manual = true;dragging = false;start = null;update(); });
+    window.addEventListener('pointercancel', event => { if (event.pointerType === 'mouse') { dragging = false; hover = false; start = null; update(); return; } if (dragging) manual = true;dragging = false;start = null;update(); });
+    window.addEventListener('blur', () => { dragging = false; start = null; hover = false; update(); });
     viewport.addEventListener('keydown', event => { if (event.code === 'Space') { event.preventDefault();manual = !manual;focus = false;update(); } });
     document.addEventListener('visibilitychange', update);
     reduced.addEventListener('change', build);
