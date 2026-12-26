@@ -117,7 +117,7 @@
 
                 <div class="section-header">
                     <div>
-                        <div class="section-kicker">Actualidad</div>
+                        
                         <h2 class="section-title">Últimas noticias</h2>
                     </div>
                 </div>

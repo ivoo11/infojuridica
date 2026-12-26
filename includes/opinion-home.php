@@ -2,7 +2,7 @@
 <section class="section rulings-section" id="opinion">
     <div class="container">
         <div class="section-header">
-            <div><div class="section-kicker">Voces de la abogacía</div><h2 class="section-title">Opinión</h2></div>
+            <div><h2 class="section-title">Opinión</h2></div>
         </div>
         <div class="rulings-grid opinion-count-<?= count($homeOpinions) ?>">
             <?php foreach ($homeOpinions as $column): ?>
