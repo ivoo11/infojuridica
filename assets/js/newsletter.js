@@ -1,6 +1,20 @@
 (() => {
     const form = document.getElementById('newsletterEditor');
     if (!form) return;
+    const slots = [...form.querySelectorAll('select[name="posts[]"]')];
+    const previous = new Map(slots.map(slot => [slot, slot.value]));
+    slots.forEach(slot => slot.addEventListener('change', () => {
+        const oldValue = previous.get(slot);
+        const selected = slot.value;
+        if (selected !== '0') {
+            const other = slots.find(candidate => candidate !== slot && candidate.value === selected);
+            if (other) {
+                other.value = oldValue;
+                previous.set(other, other.value);
+            }
+        }
+        previous.set(slot, slot.value);
+    }));
     const snapshot = () => JSON.stringify([...new FormData(form)]);
     let saved = snapshot(), pending = saved;
     form.addEventListener('submit', event => {
