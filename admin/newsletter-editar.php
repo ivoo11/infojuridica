@@ -4,7 +4,7 @@ require __DIR__.'/../app/newsletter.php'; ij_newsletters_ready();
 $id=(int)($_GET['id'] ?? 0); $edition=$id ? ij_newsletter($id) : null;
 if ($id && !$edition) { http_response_code(404);exit('La edición no existe.'); }
 $available=ij_posts('news');
-$values=$edition ?: ['subject'=>'Las últimas noticias de INFO JURÍDICA','introduction'=>'','ids'=>array_column(array_slice(ij_home_news_eligible($available),0,6),'id'),'include_agenda'=>1,'include_debate'=>1,'include_values'=>1];
+$values=$edition ?: ['subject'=>'Las últimas noticias de INFO JURÍDICA','introduction'=>'','ids'=>array_column(array_slice(ij_home_news_eligible($available),0,5),'id'),'include_agenda'=>1,'include_debate'=>1,'include_values'=>1];
 $error='';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     ij_check_csrf();
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
         header('Location: '.($action==='preview' ? '/admin/newsletter-preview.php?id='.$id : '/admin/newsletter.php?guardado=1'));exit;
     } catch (InvalidArgumentException $e) {
         $error=$e->getMessage();
-        $values=['subject'=>ij_field('subject'),'introduction'=>ij_field('introduction'),'ids'=>array_slice(is_array($_POST['posts'] ?? null) ? $_POST['posts'] : [],0,6),'include_agenda'=>isset($_POST['include_agenda']),'include_debate'=>isset($_POST['include_debate']),'include_values'=>isset($_POST['include_values'])];
+        $values=['subject'=>ij_field('subject'),'introduction'=>ij_field('introduction'),'ids'=>array_slice(is_array($_POST['posts'] ?? null) ? $_POST['posts'] : [],0,5),'include_agenda'=>isset($_POST['include_agenda']),'include_debate'=>isset($_POST['include_debate']),'include_values'=>isset($_POST['include_values'])];
     }
 }
 $pageTitle=$id ? 'Editar newsletter' : 'Nueva edición'; require __DIR__.'/_head.php';
@@ -33,7 +33,7 @@ $pageTitle=$id ? 'Editar newsletter' : 'Nueva edición'; require __DIR__.'/_head
 <label>Asunto del correo<input name="subject" maxlength="190" required value="<?= ij_e($values['subject']) ?>"></label>
 <label>Introducción <span class="help">Opcional. Un mensaje breve para abrir la edición.</span><textarea name="introduction" maxlength="3000" rows="4"><?= ij_e($values['introduction']) ?></textarea></label>
 <fieldset><legend>Noticias de esta edición</legend><p class="help">La principal lleva una foto grande. Las demás llevan miniaturas y aparecen en el orden que elijas.</p>
-<?php for ($slot=0;$slot<6;$slot++): $selected=(int)($values['ids'][$slot] ?? 0); ?><label><?= $slot===0 ? 'Noticia principal' : 'Noticia '.($slot+1).' (opcional)' ?><select name="posts[]" <?= $slot===0 ? 'required' : '' ?>>
+<?php for ($slot=0;$slot<5;$slot++): $selected=(int)($values['ids'][$slot] ?? 0); ?><label><?= $slot===0 ? 'Noticia principal' : 'Noticia '.($slot+1).' (opcional)' ?><select name="posts[]" <?= $slot===0 ? 'required' : '' ?>>
 <option value="0"><?= $slot===0 ? 'Elegí la principal' : 'No incluir una noticia aquí' ?></option>
 <?php $found=false;foreach ($available as $post): if ((int)$post['id']===$selected) $found=true; ?><option value="<?= (int)$post['id'] ?>" <?= (int)$post['id']===$selected ? 'selected' : '' ?>><?= ij_e($post['title']) ?> · <?= ij_date($post['published_at']) ?></option><?php endforeach; ?>
 <?php if ($selected && !$found): ?><option value="<?= $selected ?>" selected>Publicación no disponible: elegí otra</option><?php endif; ?>

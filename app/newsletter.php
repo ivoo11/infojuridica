@@ -20,7 +20,7 @@ function ij_newsletter_values(array $input, array $available): array {
     $subject=trim($subject); $intro=trim($intro);
     if ($subject==='' || mb_strlen($subject)>190 || preg_match('/[\r\n]/',$subject)) throw new InvalidArgumentException('Completá un asunto de hasta 190 caracteres, en una sola línea.');
     if (mb_strlen($intro)>3000) throw new InvalidArgumentException('La introducción puede tener hasta 3000 caracteres.');
-    if (count($ids)>6) throw new InvalidArgumentException('Elegí una principal y hasta cinco noticias más.');
+    if (count($ids)>5) throw new InvalidArgumentException('Elegí una principal y hasta cuatro noticias más.');
     $allowed=array_column($available,'id'); $chosen=[];
     foreach ($ids as $id) {
         if (!is_string($id) || !preg_match('/^\d+$/D',$id)) throw new InvalidArgumentException('Elegí una publicación válida.');
