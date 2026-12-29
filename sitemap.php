@@ -5,7 +5,7 @@ header('Cache-Control: no-cache, max-age=0');header('X-Content-Type-Options: nos
 if(!ij_live()){http_response_code(503);header('Content-Type: text/plain; charset=utf-8');exit('Sitemap no disponible.');}
 try {
     require_once __DIR__.'/app/content.php';require_once __DIR__.'/app/events.php';ij_events_ready();
-    $entries=[];foreach(['/','/noticias/','/opinion/','/justicia/','/profesion/','/colegiatura/','/universidades/','/agenda/','/padron/'] as $path)$entries[]=['url'=>ij_seo_url($path)];
+    $entries=[];foreach(['/','/noticias/','/opinion/','/justicia/','/profesion/','/colegiatura/','/universidades/','/feria/','/agenda/','/padron/'] as $path)$entries[]=['url'=>ij_seo_url($path)];
     foreach(ij_posts() as $post)$entries[]=['url'=>ij_seo_url($post['url']),'lastmod'=>ij_seo_date($post['updated_at'] ?? $post['published_at'])];
     foreach(ij_db()->query("SELECT id,updated_at FROM events WHERE status='published'") as $event)$entries[]=['url'=>ij_seo_url('/agenda/actividad.php?id='.(int)$event['id']),'lastmod'=>ij_seo_date($event['updated_at'])];
     // Split automatically if the archive ever exceeds one sitemap's URL limit.

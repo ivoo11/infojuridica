@@ -4,7 +4,7 @@ require_once __DIR__.'/../app/image-focus.php';ij_image_focus_ready();
 require_once __DIR__.'/../app/interviews.php';ij_interviews_ready();
 require_once __DIR__.'/../app/debates.php';ij_debates_ready();
 $id=filter_var($_GET['id'] ?? 0,FILTER_VALIDATE_INT);if ($id===false || $id<0) { http_response_code(404);exit('Publicación no encontrada.'); }
-$db=ij_db();$categories=$db->query('SELECT * FROM categories ORDER BY id')->fetchAll();$authors=$db->query('SELECT * FROM authors ORDER BY name')->fetchAll();
+$db=ij_db();$db->exec("INSERT INTO categories (slug,name) VALUES ('feria','Feria') ON DUPLICATE KEY UPDATE slug=slug");$categories=$db->query('SELECT * FROM categories ORDER BY id')->fetchAll();$authors=$db->query('SELECT * FROM authors ORDER BY name')->fetchAll();
 $p=['type'=>'news','title'=>'','summary'=>'','body'=>'','category_id'=>$categories[0]['id'],'author_id'=>'','image'=>'','image_alt'=>'','image_caption'=>'','status'=>'draft','published_at'=>null,'featured'=>0,'in_context'=>0,'home_order'=>0];
 if ($id) { $s=$db->prepare('SELECT * FROM posts WHERE id=?');$s->execute([$id]);$p=$s->fetch();if (!$p) { http_response_code(404);exit('Publicación no encontrada.'); } }
 if($id && in_array($p['type'],['news','interview','debate'],true) && ij_is_interview((int)$id))$p['type']='interview';
