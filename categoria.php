@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/app/content.php';
-$categoryNames = ['justicia' => 'Justicia', 'profesion' => 'Profesión', 'colegiatura' => 'Colegiatura', 'universidades' => 'Universidades', 'feria' => 'Feria'];
+$categoryNames = ['justicia' => 'Justicia', 'profesion' => 'Profesión', 'colegiatura' => 'Colegiatura', 'universidades' => 'Universidades', 'feria' => 'Feria', 'noveles' => 'Nóveles'];
 $categorySlug = $categorySlug ?? (is_string($_GET['categoria'] ?? null) ? $_GET['categoria'] : '');
 if (!isset($categoryNames[$categorySlug])) { require __DIR__.'/404.php';return; }
 $listingTitle = $categoryNames[$categorySlug];

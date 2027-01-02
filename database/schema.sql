@@ -12,7 +12,7 @@ CREATE TABLE categories (
  slug VARCHAR(60) NOT NULL UNIQUE,
  name VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-INSERT INTO categories (slug,name) VALUES ('justicia','Justicia'),('profesion','Profesión'),('colegiatura','Colegiatura'),('universidades','Universidades'),('feria','Feria');
+INSERT INTO categories (slug,name) VALUES ('justicia','Justicia'),('profesion','Profesión'),('colegiatura','Colegiatura'),('universidades','Universidades'),('feria','Feria'),('noveles','Nóveles');
 CREATE TABLE authors (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  name VARCHAR(120) NOT NULL,
